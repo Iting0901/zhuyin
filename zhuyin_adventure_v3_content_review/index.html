@@ -6,14 +6,195 @@
 <meta name="description" content="選一隻寶可夢當夥伴，探索八個注音區域！透過聲音尋寶、足跡書寫、拼音與親子故事，慢慢認識37個注音符號。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=20261117-adventure">
-</head>
+<style>
+#training button,#training select,#training a{color:inherit;font:inherit;font-weight:650;cursor:pointer;background:white;border:1px solid #ceded5;padding:11px 15px;border-radius:16px;text-decoration:none;min-height:48px}#training button:active{transform:scale(.97)}#training button:focus-visible{outline:4px solid orange}#training button:disabled{opacity:.5}#training h1,#training h2,#training p{margin:8px 0 14px}#training h1{font-size:clamp(28px,6vw,40px)}#training h2{font-size:21px}#training small,#training summary{font-size:15px;color:#49676a}#training summary{cursor:pointer;padding:12px 0}#training .card,#training details{background:white;border:1px solid #dbe5db;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 4px 0 #193b3210}#training .hero{position:relative;background:#b7e9ea;overflow:hidden;padding:24px;border-radius:26px;min-height:220px}#training .hero svg{position:absolute;bottom:0;right:0;width:62%;max-width:340px}#training .hero div{position:relative}#training .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#training .tile{text-align:left;font-size:21px;padding:16px;box-shadow:0 4px #dbe5db}#training .tile small{display:block;font-weight:400}#training .on,#training .go{color:white;background:#116864;border-color:#116864}#training .sun{background:#ffda70;border-color:#efc45e;color:#3c3827}#training .center{text-align:center}#training .big{font-size:clamp(38px,9vw,64px);font-weight:600;margin:18px auto}#training .xl{font-size:26px;min-height:76px}#training .line{border-bottom:1px solid #e4ece5;padding:12px 0}#training .line button{margin-left:auto}#training input{width:21px;height:21px;accent-color:#116864;vertical-align:middle}#training label{display:inline-block;padding:9px 5px}#training progress{accent-color:#128778;width:100%}#training .symbols{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px}#training .symbols button{padding:6px;font-size:24px}#training .path{width:100%;max-width:150px;display:block;margin:auto}#training .note{padding:13px;background:#fff1c9;border-radius:14px;margin:12px 0}#training #msg{color:#953b1a;text-align:center}#training select{max-width:100%}#training .dock{position:sticky;bottom:0;padding:10px;background:#f4f7ef}#training .glyph{font-size:70px}#training .pop{animation:pop .45s ease-out}@keyframes pop{from{transform:scale(.6);opacity:.1}}#training .hiddenKey .key,#training .paper{display:none}#training .hiddenKey .paper{display:block}@media print{#training header,#training button,#training .setup,#training details,#training .dock,#training #msg,#training .hideprint{display:none}#training .card{box-shadow:none}#training .line{break-inside:avoid}}
+
+#training[hidden],#app[hidden]{display:none!important}
+#training{max-width:780px;margin:auto;font-size:17px;color:#244f40}
+#training .card{background:white;overflow-wrap:anywhere}
+#training .row{justify-content:center}
+#training .tile{color:#254b3b}
+#training .tile small{font-size:14px;margin-top:6px}
+#training .readout{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#ffefbf;padding:12px 14px;margin:10px 0 18px;border-radius:18px}
+#training .readout button{font-size:14px;padding:6px 10px;min-height:42px}
+#training .big{line-height:1.45}
+#training .xl{font-size:clamp(20px,5.7vw,27px)}
+#training #msg:not(:empty){background:#ffeece;padding:12px;border-radius:14px;color:#873314}
+.nav button{flex-shrink:0}
+.nav{overflow-x:auto}
+.tone-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.zone-actions button.tone-task{border:1px solid #e6b952;padding:8px 3px;font-weight:750;border-radius:10px;font-size:13px;background:#fff1b7;color:#624520;margin-top:6px}
+@media(max-width:550px){#training .tile{font-size:17px;padding:12px 10px}#training .row{gap:6px}#training .grid{gap:8px}#training .readout{font-size:14px}#training .card{padding:12px}.nav{flex-wrap:wrap}}
+@media print{.top,.nav,footer,.parent-resources,#training .readout{display:none!important}}
+
+</style></head>
 <body>
 <header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢注音探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">注音探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition">親子共玩 · 37 個注音符號</span></div></header>
 <div class="shell main-shell">
 <nav class="nav" aria-label="主要功能"><button data-page="map" class="active">🗺️ 地圖</button><button data-page="symbols">📗 圖鑑</button><button data-page="quiz">🔎 尋寶</button><button data-page="write">✏️ 書寫</button><button data-page="blend">🧩 拼音</button><button data-page="story">📖 故事</button><button data-page="progress" class="parent-nav">👪 家長</button></nav>
 <div id="status" role="status" aria-live="polite" class="status-toast"></div>
-<main id="app"></main>
+<main id="app"></main><section id="training" hidden><div id="lesson"></div><div id="msg" role="status"></div></section>
 <aside class="parent-resources"><div><span aria-hidden="true">🎒</span><div><h2>給一起冒險的大人</h2><p>孩子負責好奇，你負責陪伴。課程與教材都放在這裡。</p></div></div><div class="resource-links"><a href="content_v3.html">📘 V3 完整教學內容 <span aria-hidden="true">↗</span></a><a href="curriculum.html">📚 37符號課程與32項任務 <span aria-hidden="true">↗</span></a><a href="printables/zhuyin_adventure_complete.pdf">🖨️ A4 列印教材 <span aria-hidden="true">↗</span></a></div><p class="resource-note">既有遊戲題庫與列印教材尚未全面校訂；符號讀音與標準筆順請配合教育部示範。</p></aside>
 <footer><a class="footer-brand" href="index.html">✦ 寶可夢注音探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
 </div><script src="assets/data.js"></script><script src="assets/app.js?v=20261117-adventure"></script>
-</body></html>
+<script>
+
+const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')
+const modes=['聽聽看','飛行路線','聽音選注音','換我念','符號尋寶','字形配對','詞語挑戰','混合挑戰']
+const labels=['聽兩個音，一樣嗎？','聽聲音，選一條路','聽聲音，選注音','看注音，自己念一遍','聽家長念，找出符號','看看國字，找相像的注音','聽聽最後一個字是第幾聲？']
+const names=['','一聲','二聲','三聲','四聲','輕聲']
+const hints={'ㄉ':['刀','看看刀的外框，想想刀的開頭音。'],'ㄌ':['力','找找力的彎鉤，念念力的開頭音。'],'ㄇ':['門','門框有兩條直直的腿。'],'ㄋ':['乃','看乃的彎彎外形。'],'ㄒ':['下','把下面的小點遮起來看看。'],'ㄧ':['一','橫著寫時，像數字一。'],'ㄦ':['兒','找兒下面的兩隻腳。'],'ㄙ':['私','看看私右邊的小三角。']}
+const bank=[]
+for(const [base,chars] of Object.entries({'ㄇㄚ':'媽麻馬罵','ㄅㄚ':'八拔把爸','ㄧ':'衣姨椅意','ㄨ':'屋無五霧','ㄩ':'淤魚雨玉','ㄊㄤ':'湯糖躺燙','ㄏㄨㄚ':'花滑_畫','ㄇㄠ':'貓毛卯帽'}))Array.from(chars).forEach((w,i)=>{if(w!='_')bank.push({w,z:base+['','ˊ','ˇ','ˋ'][i],t:i+1,base})})
+const words=[['蛋糕','ㄉㄢˋ ㄍㄠ',1],['皮球','ㄆㄧˊ ㄑㄧㄡˊ',2],['蘋果','ㄆㄧㄥˊ ㄍㄨㄛˇ',3],['電話','ㄉㄧㄢˋ ㄏㄨㄚˋ',4],['兔子','ㄊㄨˋ ˙ㄗ',5],['什麼','ㄕㄣˊ ˙ㄇㄜ',5]].map(([w,z,t])=>({w,z,t}))
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pick=a=>mix(a)[0],btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>'
+const key='tone-island-31'
+let log=[],stage=1,mode=1,n=5,ts=[1,4],exam=false,deck=[],pos=0,result=[],done=false,help=false,limit=false,voiceId=0
+try{log=JSON.parse(localStorage.getItem(key)||'[]');stage=JSON.parse(localStorage.getItem('zhuyin-explorer-v2')||'{}').stage||1}catch{}
+const pool=()=>cards.slice(0,limit?([0,4,8,12,17,23,29,33,37][stage]||37):37)
+function render(html){
+ syncStage(original().stage||1);
+ $('app').hidden=true;$('training').hidden=false
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='tone'))
+ voiceId++;window.speechSynthesis?.cancel();app.innerHTML=scoreBar()+html;$('msg').textContent='';scrollTo(0,0)}
+function say(s){
+ const id=++voiceId,ss=window.speechSynthesis,fail=()=>$('msg').textContent='無法播放，請家長依預覽內容示範。'
+ if(!ss||typeof SpeechSynthesisUtterance==='undefined')return fail()
+ ss.cancel();let seq=s.split('／')
+ function next(){if(id!==voiceId||!seq.length)return
+ let u=new SpeechSynthesisUtterance(seq.shift());u.lang='zh-TW';u.rate=.8;let v=ss.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang));if(v)u.voice=v
+ u.onend=()=>setTimeout(next,480);u.onerror=()=>{if(id===voiceId)fail()};ss.speak(u)}
+ next()
+}
+function path(t){let d=['','M12 15 H128','M12 60 Q68 56 128 10','M12 31 Q68 113 128 12','M12 10 L128 68'][t]
+return '<svg class="path" viewBox="0 0 140 82" aria-label="'+names[t]+'"><path d="'+d+'" fill="none" stroke="#177d78" stroke-width="7" stroke-linecap="round"/><circle cx="12" cy="'+[0,15,60,31,10][t]+'" r="6" fill="#ed9841"/></svg>'}
+let free=0;function home(){render(`<h2>聲調任務</h2><button class="go" onclick="start(0)">▶ 聽一聽，聲音一樣嗎？</button><div class="row" style="margin-top:16px"><select aria-label="自由練習範圍" onchange="free=+this.value">${['一聲、四聲','二聲、三聲','一到四聲'].map((s,i)=>'<option value="'+i+'" '+(free===i?'selected':'')+'>'+s+'</option>').join('')}</select><small>詞語題固定練四聲</small></div><div class="grid">${[1,2,3,6,4,5].map((m,i)=>btn(['〽','♫','◉','✦','◈','◇'][i]+' '+modes[m]+'<small>'+['跟著聲音飛','找對聲調','自己念，再聽','聽詞尾的音','親子一起玩','刀像哪一個？'][i]+'</small>','start('+m+')','tile')).join('')}</div><div class="row">${btn('37 張記憶卡','card(0)','go')}${btn('家長先看題目','parentPage()')} </div><p><small>自由練習每回 5 題，預設一聲、四聲。家長可以自訂範圍。</small></p><a id="back" href="#" onclick="explore('map');return false">← 回探險地圖</a>`)}
+function card(i,flip=false){let [z,w,p]=cards[i],h=hints[z]
+render(`<h2>符號研究所　${i+1} / 37</h2><section class="card center"><small>${h?'字形聯想 • 猜猜像哪個符號？':'從例字裡找一找注音'}</small><div class="glyph pop">${flip?z:h?.[0]||w}</div>${flip?'<p>'+(h?h[0]+' → '+z+'　'+h[1]:'')+'</p><h2>'+w+'　'+p+'</h2>'+btn('聽例字',"say('"+w+"')",'sun'):btn('揭開注音','card('+i+',true)','go')} ${btn('下一張','card('+((i+1)%37)+')')}</section><div class="symbols">${cards.map(([s],j)=>btn(s,'card('+j+')',i===j?'on':'')).join('')}</div>`)}
+function candidates(m){
+ if(m===4)return pool().map(([z])=>({w:z,z}))
+ if(m===5)return Object.keys(hints).map(z=>({w:hints[z][0],z}))
+ return (m===6?words:bank).filter(q=>ts.includes(q.t)&&(m!==0&&m!==2||bank.some(x=>x.base===q.base&&x.t!==q.t&&ts.includes(x.t))))
+}
+function build(){
+ let used=new Set(),ms=[]
+ deck=Array.from({length:n},(_,i)=>{
+ if(!ms.length)ms=mix(mode===7?[0,1,2,3,6]:[mode])
+ let m=ms.pop(),all=candidates(m),list=all.filter(q=>!used.has(m+q.z))
+ if(!list.length){all.forEach(q=>used.delete(m+q.z));list=all}
+ const last=q=>log.find(r=>r.m===m&&r.z===q.z)
+ const weight=q=>{let r=last(q);return !r?2:!r.ok||r.help?4:Date.now()-r.at>86400000?1.5:1}
+ let q=mix(list).map(q=>[q,Math.random()**(1/weight(q))]).sort((a,b)=>b[1]-a[1])[0][0]
+ used.add(m+q.z)
+ let {w,z,t}=q,a=z,opts=[],sound=w,desc=w+' '+z
+ if(m===0){let b=Math.random()<.5?q:pick(all.filter(v=>v.base===q.base&&v.t!==t));sound+='／'+b.w;desc+=' ／ '+b.w+' '+b.z;a=b===q?'一樣':'不一樣';opts=['一樣','不一樣']}
+ if(m===1||m===6){a=names[t];opts=ts.filter(x=>x!==5||m===6).map(x=>names[x])}
+ if(m===2)opts=all.filter(v=>v.base===q.base).map(v=>v.z)
+ if(m===4||m===5){sound='';opts=[z,...mix(all.map(v=>v.z).filter(x=>x!==z)).slice(0,3)];desc=m===4?'家長念 '+z:w+' → '+z}
+ return {...q,m,a,opts:mix(opts),sound,desc}
+ })
+}
+function start(m){syncStage(original().stage||1);exam=false;mode=m;n=5;ts=m===6?[1,2,3,4]:[[1,4],[2,3],[1,2,3,4]][free];limit=m===4;build();begin()}
+function begin(){pos=0;result=[];question()}
+function trial(q){return q.sound?btn('▶ 試聽',"say('"+q.sound+"')"):'家長帶讀'}
+function stats(){
+ return '<details><summary>學習紀錄　'+log.length+' 題</summary><small>首次獨立答對／已評量題數。跟讀由家長判斷，未評量不計入。</small>'+modes.slice(0,7).map((s,i)=>{let r=log.filter(x=>x.m===i&&x.ok!==null);return '<p>'+s+'　'+(r.length?r.filter(x=>x.ok&&!x.help).length+' / '+r.length:'尚未評量')+'</p>'}).join('')+'<h2>最近 20 題</h2>'+log.slice(0,20).map(x=>'<div class="line">'+modes[x.m]+' • '+x.desc+'<br>'+x.choice+'　'+(x.ok===null?'待確認':x.ok?'✓':'再練')+(x.help?'（有提示）':'')+'</div>').join('')+'</details>'
+}
+function parentPage(m=mode){syncStage(original().stage||1);app.className="";mode=m;render(`<h1>家長中心</h1><small>預覽與試聽都不計分。語音使用裝置的中文合成音，請先試聽，讀音不合適時可由家長示範。</small>
+<section class="card setup"><div class="row"><select aria-label="題型" onchange="parentPage(+this.value)">${modes.map((s,i)=>'<option value="'+i+'" '+(mode===i?'selected':'')+'>'+s+'</option>').join('')}</select><select aria-label="題數" onchange="n=+this.value;preview()">${[5,10,15,20].map(i=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' 題</option>').join('')}</select></div>
+${mode===4?'<label><input type="checkbox" '+(limit?'checked':'')+' onchange="limit=this.checked;preview()"> 只選原地圖已開放的符號（第 '+stage+' 區）</label>':mode===5?'<p>刀、力、門、乃、下、一、兒、私</p>':names.map((s,i)=>!i||i===5&&mode<6?'':'<label><input type="checkbox" '+(ts.includes(i)?'checked':'')+' onchange="tone('+i+',this.checked)"> '+s+'</label>').join('')}
+<div><label><input type="checkbox" ${exam?'checked':''} onchange="exam=this.checked"> 道館測驗（最後再公布答案）</label></div><small>練習時可聽示範。換我念由家長評量。輕聲只出現在詞語題。曾答錯或需要提示的題目會優先複習。</small></section>
+<div id="preview"></div>${stats()}<details><summary>全部教材與答案</summary><div class="symbols">${cards.map(([s],i)=>btn(s,'card('+i+')')).join('')}</div>${[...bank,...words].map(q=>'<div class="row line">'+q.w+'　'+q.z+'　'+names[q.t]+btn('試聽',"say('"+q.w+"')")+'</div>').join('')}</details>`);preview()}
+function tone(i,v){ts=v?[...ts,i].sort():ts.filter(t=>i!==t);preview()}
+function preview(){
+ if(mode!==4&&mode!==5&&(mode===3?!ts.some(t=>t!==5):mode===6?ts.length<2:ts.filter(t=>t!==5).length<2)){$('preview').innerHTML='<p class="note">請選至少兩種聲調。單音節請選一至四聲，自己念可單選。</p>';return}
+ build();viewDeck()
+}
+function swap(i){
+ let prev=deck,kind=mode; mode=prev[i].m;build()
+ let copy=deck.find(q=>q.z!==prev[i].z)||deck[0]
+ mode=kind;deck=prev;deck[i]=copy;viewDeck()
+}
+function viewDeck(){app.className="";
+ $('preview').innerHTML='<section class="card"><div class="row"><h2>考前預覽 • '+deck.length+' 題</h2>'+btn('重新出題','preview()')+btn('列印','print()')+'</div><label class="hideprint"><input type="checkbox" onchange="app.classList.toggle(\'hiddenKey\',this.checked)"> 隱藏解答欄</label>'+deck.map((q,i)=>'<div class="line"><div class="row"><b>'+(i+1)+'. '+modes[q.m]+'</b>'+trial(q)+btn('換題','swap('+i+')')+'</div><div class="key">'+q.desc+'　✓ '+q.a+'</div><div class="paper">'+(q.m===3?q.z:q.m===5?q.w:labels[q.m])+'</div><small>'+q.opts.join('　')+'</small></div>').join('')+'</section><div class="dock row">'+btn('用這份開始 →','begin()','go')+btn('回首頁','home()')+'</div>'
+}
+function question(){
+ done=false;help=false;let q=deck[pos],m=q.m
+ render(`<div class="row">${modes[m]}　${pos+1} / ${deck.length}　${exam?'道館測驗':'自由練習'}</div><progress max="${deck.length}" value="${pos+1}"></progress><section class="card center"><h2>${labels[m]}</h2>
+${m===4?'<p>請家長念，孩子選。</p>'+btn('家長偷看','peek()')+'<div id="peek"></div>':m===3||m===5?'<div class="big">'+(m===3?q.z:q.w)+'</div>':btn('▶　聽聲音','playQ()','sun xl')}
+<div id="hint"></div>
+${m===3?(!exam?btn('聽示範','guide()'):'')+'<p><small>家長幫忙記錄</small></p><div class="row" style="justify-content:center">'+btn('念對了','answer(0)','go')+btn('再練習','answer(1)')+btn('先跳過','answer(2)')+'</div>':'<div class="grid">'+q.opts.map((o,i)=>btn(m===1?path(names.indexOf(o)):o,'answer('+i+')','xl')).join('')+'</div>'}
+<div id="feedback" role="status"></div></section>`)
+ if(![3,4,5].includes(m)){
+ const d=document.createElement('details'),summary=document.createElement('summary')
+ summary.textContent='家長代念（無聲時點開）'
+ d.append(summary,document.createTextNode(q.desc))
+ $('hint').append(d);playQ()
+ }
+}
+function peek(){let p=$('peek');p.textContent=p.textContent?'':deck[pos].z}
+function guide(){if(done)return;help=true;let q=deck[pos];$('hint').innerHTML=q.w+path(q.t);playQ()}
+function playQ(){
+ const current=deck[pos]
+ if(!current?.sound)return
+ say(current.sound)
+}
+function answer(i){
+ if(done)return;done=true;voiceId++;window.speechSynthesis?.cancel()
+ let q=deck[pos],choice=q.m===3?['念對了','再練習','先跳過'][i]:q.opts[i],ok=q.m===3?(i===2?null:i===0):choice===q.a
+ let r={...q,choice,ok,help,at:Date.now(),exam};result.push(r);if(ok&&!exam)earn();log.unshift(r);log=log.slice(0,2000)
+ try{localStorage.setItem(key,JSON.stringify(log))}catch{$('msg').textContent='此瀏覽器無法儲存紀錄'}
+ app.querySelectorAll('.card button').forEach(b=>b.disabled=true)
+ $('feedback').innerHTML=(exam?'<p>已記錄</p>':'<div class="note">'+(ok?'★ 好棒！':'一起看看')+'　'+q.desc+'<br>'+q.a+(q.m===1?path(q.t):'')+(q.m===5?'<br>'+hints[q.z][1]:'')+(q.sound?'<br>'+trial(q):'')+'</div>')+btn(pos+1===deck.length?'完成任務':'下一題 →','advance()','go xl')
+ $('feedback').scrollIntoView({block:'nearest'})
+}
+function advance(){if(++pos<deck.length)return question()
+ if(exam)result.filter(x=>x.ok).forEach(()=>earn());let retry=result.filter(r=>!r.ok||r.help)
+ render('<section class="card center"><div class="big">★</div><h1>任務完成！</h1><p>完成 '+result.length+' 題，獨立答對 '+(result.length-retry.length)+' 題</p>'+(retry.length?btn('再練這 '+retry.length+' 題','repeatMissed()','sun'):'')+' '+btn('回探險地圖',"explore('map')",'go')+'</section><details open><summary>查看本回合答案</summary>'+result.map(r=>'<div class="line">'+r.desc+'　✓ '+r.a+'<br><small>作答　'+r.choice+(r.help?'（有提示）':'')+'</small></div>').join('')+'</details>')}
+function repeatMissed(){deck=result.filter(r=>!r.ok||r.help).map(r=>({...r,opts:mix(r.opts)}));exam=false;begin()}
+
+function syncStage(s){stage=s}
+function hunt(){limit=true;parentPage(4)}
+function regionTask(i){free=i<2?0:i<4?1:2;start([0,1,2,3,6,1,3,7][i])}
+
+const root=$('app'),training=$('training'),starKey='zhuyin-tone-stars-v1'
+let zone=0,stars={}
+function original(){try{return JSON.parse(localStorage.getItem('zhuyin-explorer-v2')||'{}')}catch{return {}}}
+try{stars=JSON.parse(localStorage.getItem(starKey)||'{}')}catch{}
+function scoreBar(){
+ let count=Number(stars[zone])||0
+ return '<div class="readout"><strong>'+(zone?ZDATA.groups[zone-1].name:'聲調任務')+'　★ '+count+(count>=10?'　🏅':count>=5?'　✦':'')+'</strong>'+btn('回地圖',"explore('map')")+'</div>'
+}
+function earn(){stars[zone]=(Number(stars[zone])||0)+1;try{localStorage.setItem(starKey,JSON.stringify(stars))}catch{}
+ let bar=app.querySelector('.readout');if(bar)bar.outerHTML=scoreBar()}
+function explore(p){document.querySelector('.nav button[data-page="'+p+'"]').click()}
+function quit(){voiceId++;window.speechSynthesis?.cancel();training.hidden=true;root.hidden=false;app.innerHTML='';zone=0}
+const tab=document.createElement('button')
+tab.dataset.page='tone';tab.textContent='🎧 聲調'
+document.querySelector('.nav button[data-page="map"]').after(tab)
+tab.onclick=()=>{zone=0;home()}
+document.querySelector('.nav').addEventListener('click',e=>{if(e.target.closest('button')!==tab)quit()},true)
+function toolsRow(body){return '<div class="tone-tools">'+body+'</div>'}
+function addTools(){
+ const hero=root.querySelector('.hero-actions')
+ if(hero)hero.insertAdjacentHTML('beforeend','<button class="btn" onclick="home()">🎧 聲調任務</button>')
+ root.querySelectorAll('[data-action^="explore|"]').forEach(b=>{
+ let i=Number(b.dataset.action.split('|')[1])
+ b.parentNode.insertAdjacentHTML('beforeend','<button class="tone-task" onclick="zone='+i+';regionTask('+(i-1)+')">聲調挑戰　★ '+(Number(stars[i])||0)+'</button>')
+ })
+ if(root.querySelector('#quiz-feedback'))root.insertAdjacentHTML('afterbegin',toolsRow(btn('家長先看整份題目','hunt()','btn primary')))
+ if(root.querySelector('#import-file'))root.insertAdjacentHTML('afterbegin',toolsRow(btn('出題、試聽與預覽','parentPage()','btn primary')+btn('尋寶考前預覽','hunt()','btn')+btn('字形聯想','card(0)','btn')))
+ root.querySelectorAll('.symbol-card').forEach(el=>{
+ let i=cards.findIndex(([s])=>s===el.querySelector('.symbol')?.textContent.trim())
+ if(i>=0)el.insertAdjacentHTML('beforeend',btn('字形聯想','card('+i+')','btn'))
+ })
+}
+addTools()
+new MutationObserver(rows=>{if(rows.some(r=>r.removedNodes.length))addTools()}).observe(root,{childList:true})
+if(location.hash==='#parent')parentPage()
+else if(location.hash==='#hunt')hunt()
+else if(location.hash==='#cards')card(0)
+else if(location.hash==='#tone')home()
+
+</script></body></html>
