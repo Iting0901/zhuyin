@@ -33,17 +33,31 @@
 #tone-history summary,#app details summary{cursor:pointer;line-height:1.6}
 #tone-history .line{padding:8px 0;border-bottom:1px solid #ddd}
 #tone-history h2{font-size:18px}
+#sync-panel{border:0;border-radius:22px;padding:20px;max-width:min(94vw,490px);width:100%;max-height:88dvh;color:#244c3c;background:#fffdf5;line-height:1.6;overscroll-behavior:contain}
+#sync-panel::backdrop{background:#193c37a8}
+#sync-panel p,#sync-panel h3,#sync-panel h2{margin:5px 0}
+#sync-panel p{font-size:14px}
+#sync-panel strong{font-size:15px}
+.sync-head{display:flex;align-items:center;justify-content:space-between}
+#sync-panel button,#sync-open{border-radius:12px;border:1px solid #cbdece;min-height:44px;padding:9px 13px;margin:4px 6px 4px 0;color:#285d4a;background:#f4f9ee;font-size:15px;font-weight:bold;cursor:pointer}
+#sync-open{margin-left:auto;white-space:nowrap}
+#sync-panel button.accent{background:#276348;color:white}
+.sync-section{border-top:1px solid #d9e5d5;margin-top:14px;padding-top:10px}
+#sync-info:not(:empty){padding:10px;margin:10px 0;background:#fff0ba;border-radius:10px}
+#sync-panel svg{width:min(100%,360px);height:auto;display:block;margin:auto}
+@media print{#sync-panel,#sync-open{display:none}}
+#sync-panel input:not([hidden]){max-width:100%;width:100%;padding:12px;border:1px solid #bed5c6;border-radius:12px;font-size:16px}#sync-panel summary{padding:9px 0;cursor:pointer}#cloud-status{color:#176244}
 </style></head>
 <body>
 <header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢注音探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">注音探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition">親子共玩 · 37 個注音符號</span></div></header>
 <div class="shell main-shell">
-<nav class="nav" aria-label="主要功能"><button data-page="map" class="active">🗺️ 地圖</button><button data-page="symbols">📗 圖鑑</button><button data-page="quiz">🔎 尋寶</button><button data-page="write">✏️ 書寫</button><button data-page="blend">🧩 拼音</button><button data-page="story">📖 故事</button><button data-page="progress" class="parent-nav">👪 家長</button></nav>
+<nav class="nav" aria-label="主要功能"><button data-page="map" class="active">🗺️ 地圖</button><button data-page="symbols">📗 圖鑑</button><button data-page="quiz">🔎 尋寶</button><button data-page="write">✏️ 書寫</button><button data-page="blend">🧩 拼音</button><button data-page="story">📖 故事</button><button data-page="progress" class="parent-nav">👪 家長</button></nav><div style="text-align:right;margin:-10px 0 12px"><button id="sync-open">⇄ 跨裝置進度</button></div>
 <div id="status" role="status" aria-live="polite" class="status-toast"></div>
 <div role="alert" id="save-alert" hidden>這個瀏覽器無法存下練習。離開前請到「家長」匯出 JSON 備份。</div>
 <div role="alert" id="tone-alert" hidden>聲調紀錄尚未存入裝置。請先到「家長」匯出 JSON 備份。</div><main id="app"></main><section id="training" hidden><div id="lesson"></div><div id="msg" role="status"></div></section>
 <aside class="parent-resources"><div><span aria-hidden="true">🎒</span><div><h2>給一起冒險的大人</h2><p>孩子負責好奇，你負責陪伴。課程與教材都放在這裡。</p></div></div><div class="resource-links"><a href="content_v3.html">📘 V3 完整教學內容 <span aria-hidden="true">↗</span></a><a href="curriculum.html">📚 37符號課程與32項任務 <span aria-hidden="true">↗</span></a><a href="printables/zhuyin_adventure_complete.pdf">🖨️ A4 列印教材 <span aria-hidden="true">↗</span></a></div><p class="resource-note">既有遊戲題庫與列印教材尚未全面校訂；符號讀音與標準筆順請配合教育部示範。</p></aside>
 <footer><a class="footer-brand" href="index.html">✦ 寶可夢注音探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
-</div><script src="assets/data.js"></script><script src="assets/app.js?v=20261228-records2"></script>
+</div><script src="assets/data.js"></script><script src="assets/app.js?v=20261228-devices1"></script>
 <script>
 
 const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')
@@ -195,8 +209,9 @@ function saveTraining(){
  try{localStorage.setItem(key,JSON.stringify(log));localStorage.setItem(starKey,JSON.stringify(stars));dirty=false}
  catch{dirty=true}
  $('tone-alert').hidden=!dirty
- return !dirty
+ if(!dirty)window.dispatchEvent(new Event("progress-saved"));return !dirty
 }
+window.addEventListener("progress-merged",()=>{readTraining();window.refreshJourney?.()})
 window.trainingBackup=()=>{readTraining();return {log,stars}}
 window.restoreTraining=data=>{
  if(!Array.isArray(data.log)||!data.stars||!Object.values(data.stars).every(n=>Number.isSafeInteger(n)&&n>=0)||!data.log.every(r=>r&&Number.isInteger(r.m)&&r.m>=0&&r.m<7&&Number.isFinite(r.at)&&[null,true,false].includes(r.ok)&&[undefined,0,1,2,3,4,5,6,7,8].includes(r.zone)))throw Error()
@@ -249,4 +264,37 @@ else if(location.hash==='#hunt')hunt()
 else if(location.hash==='#cards')card(0)
 else if(location.hash==='#tone')home()
 
-</script></body></html>
+</script><dialog id="sync-panel" aria-labelledby="sync-title">
+<div class="sync-head"><h2 id="sync-title">跨裝置進度</h2><button id="sync-close" aria-label="關閉">✕</button></div>
+<p>這台裝置</p><strong id="local-summary"></strong>
+<div id="sync-info" role="status"></div>
+<section class="sync-section">
+<h3>自動同步</h3>
+<strong id="cloud-status" role="status"></strong>
+<div id="unpaired">
+<p>第一台裝置先建立配對，再用另一台的相機掃描。進度會先在裝置上加密，再送到同步服務。兩台都不需要登入。</p>
+<button class="accent" id="cloud-create">建立配對 QR Code</button>
+<details><summary>另一台裝置也能貼上配對連結</summary><input id="cloud-code" type="password" placeholder="貼上完整配對連結" autocomplete="off"><button id="cloud-enter">下一步</button></details>
+</div>
+<div id="pair-review" hidden>
+<p>配對後，這台裝置會與對方共用紀錄。每次開啟、作答後和連線恢復時都會同步。</p>
+<button id="cloud-confirm" class="accent">確認配對並合併</button><button id="cloud-cancel">取消</button>
+</div>
+<div id="linked" hidden>
+<p>開啟網站就會自動合併。離線時保留本機進度，恢復連線後補傳。兩台請固定使用配對時的瀏覽器。</p>
+<button class="accent" id="cloud-link">新增裝置</button><button id="cloud-now">立即同步</button>
+<div id="pair-show" hidden>
+<p><b>請用另一台掃碼。</b>持有連結的人都能讀寫進度，請勿公開或轉傳給他人。</p>
+<div id="pair-qr"></div><input id="secret-text" readonly aria-label="私人配對連結"><button id="cloud-copy">複製配對連結</button>
+</div>
+<details><summary>管理這台裝置</summary><p>解除配對只會停止本機同步，不會讓舊連結失效，也不會刪除雲端備份。</p><button id="cloud-off">解除本機配對</button></details>
+</div>
+</section>
+<details class="sync-section"><summary>手動備份與合併進度檔</summary><div id="merge-area" hidden><p>收到的紀錄</p><strong id="remote-summary"></strong><p>合併後</p><strong id="combined-summary"></strong><p>同一項評量以較新的為準。舊版同日評量取較高分。</p><button class="accent" id="sync-apply">確認合併到這台</button></div>
+<section><p>進度檔未加密，請妥善保管。</p><button id="sync-share">分享進度檔</button><button id="sync-download">下載進度檔</button></section>
+<section class="sync-section"><h3>在這台接收</h3><p>開啟收到的進度檔。</p>
+<button onclick="document.getElementById('sync-file').click()">選擇進度檔合併</button>
+<input id="sync-file" type="file" accept=".json,application/json" hidden></section>
+</details></dialog>
+<script src="assets/qr.js"></script><script src="assets/sync.js?v=devices1"></script>
+</body></html>
