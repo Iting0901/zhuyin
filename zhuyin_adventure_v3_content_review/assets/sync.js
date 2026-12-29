@@ -10,6 +10,8 @@ const list=v=>Array.isArray(v)?v:[]
 function clean(raw){
  if(!raw||!int(raw.stage,8)||!raw.records||typeof raw.records!=='object')throw Error('格式不符')
  const out={stage:raw.stage,records:{},discoveries:list(raw.discoveries).filter(sym),attempts:int(raw.attempts),journal:[],hunt:[],training:{log:[],stars:{}}}
+ out.preferences=Lab.prefs(raw.preferences)
+ out.awards=Lab.awarded(list(raw.awards))
  out.atlasTimes=Atlas.marks(raw.atlasTimes)
  out.atlas=Atlas.resolve(raw.atlas,out.atlasTimes)
  out.school=School.clean(raw.school)
@@ -60,6 +62,8 @@ function combine(a,b){
  }
  const join=(a,b,id)=>Array.from(new Map([...a,...b].map(r=>[id(r),r])).values())
  Atlas.merge(out,other)
+ out.preferences=Lab.merge(out.preferences,other.preferences)
+ out.awards=Lab.awarded([...out.awards,...other.awards])
  out.school=join(out.school,other.school,r=>r.id).sort((x,y)=>y.at-x.at||x.id.localeCompare(y.id)).slice(0,1000)
  out.journal=join(out.journal,other.journal,r=>r.mission+'|'+r.date).sort((x,y)=>x.date.localeCompare(y.date))
  out.hunt=join(out.hunt,other.hunt,r=>r.at+'|'+r.target).sort((x,y)=>y.at-x.at).slice(0,2000)
@@ -84,8 +88,8 @@ function persist(data){
  }
 }
 const report=msg=>{$('sync-info').textContent=msg}
-function count(d){return '第 '+d.stage+' 區 · 故事 '+new Set(d.journal.map(j=>j.mission)).size+' 個 · 尋寶 '+d.hunt.length+' 題 · 聲調與配對 '+d.training.log.length+' 筆 · 小一準備 '+d.school.length+' 題 · 總表 '+d.atlas.length+' 項'}
-function hasData(d){return !!(d.stage>1||Object.keys(d.atlasTimes).length||d.atlas.length||d.school.length||d.journal.length||d.hunt.length||d.training.log.length||d.companion||Object.keys(d.records).length||Object.keys(d.training.stars).length)}
+function count(d){return '第 '+d.stage+' 區 · 故事 '+new Set(d.journal.map(j=>j.mission)).size+' 個 · 尋寶 '+d.hunt.length+' 題 · 聲調與配對 '+d.training.log.length+' 筆 · 小一與練習室 '+d.school.length+' 題 · 總表 '+d.atlas.length+' 項'}
+function hasData(d){return !!(d.stage>1||Object.keys(d.preferences).length||d.awards.length||Object.keys(d.atlasTimes).length||d.atlas.length||d.school.length||d.journal.length||d.hunt.length||d.training.log.length||d.companion||Object.keys(d.records).length||Object.keys(d.training.stars).length)}
 function openPanel(){
  const panel=$('sync-panel')
  if(!panel.open)panel.showModal()

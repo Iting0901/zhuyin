@@ -47,7 +47,7 @@
 #sync-panel svg{width:min(100%,360px);height:auto;display:block;margin:auto}
 @media print{#sync-panel,#sync-open{display:none}}
 #sync-panel input:not([hidden]){max-width:100%;width:100%;padding:12px;border:1px solid #bed5c6;border-radius:12px;font-size:16px}#sync-panel summary{padding:9px 0;cursor:pointer}#cloud-status{color:#176244}
-</style><link rel="stylesheet" href="assets/school.css?v=atlas1"><link rel="stylesheet" href="assets/atlas.css?v=dex37"><link rel="stylesheet" href="assets/daily.css?v=d1"></head>
+</style><link rel="stylesheet" href="assets/school.css?v=atlas1"><link rel="stylesheet" href="assets/atlas.css?v=dex37"><link rel="stylesheet" href="assets/daily.css?v=d1"><link rel="stylesheet" href="assets/lab.css?v=f1"></head>
 <body>
 <header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢學習探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">學習探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition"><button id="sync-open">⇄ 跨裝置進度</button></span></div></header>
 <div class="shell main-shell">
@@ -58,7 +58,7 @@
 <div role="alert" id="tone-alert" hidden>聲調紀錄尚未存入裝置。請先到「家長」匯出 JSON 備份。</div><main id="app"></main><section id="training" hidden><div id="lesson"></div><div id="msg" role="status"></div></section>
 <aside class="parent-resources"><div><span aria-hidden="true">🎒</span><div><h2>給一起冒險的大人</h2><p>孩子負責好奇，你負責陪伴。課程與教材都放在這裡。</p></div></div><div class="resource-links"><a href="content_v3.html">📘 V3 完整教學內容 <span aria-hidden="true">↗</span></a><a href="curriculum.html">📚 37符號課程與32項任務 <span aria-hidden="true">↗</span></a><a href="printables/zhuyin_adventure_complete.pdf">🖨️ A4 列印教材 <span aria-hidden="true">↗</span></a></div><p class="resource-note">既有遊戲題庫與列印教材尚未全面校訂；符號讀音與標準筆順請配合教育部示範。</p></aside>
 <footer><a class="footer-brand" href="index.html">✦ 寶可夢學習探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。注音總表沿用<a href="https://iting0901.github.io/pokemon-zhuyin-game/">舊版 37 音代表全覽</a>，圖片由 assets.pokemon.com 載入。其他角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
-</div><script src="assets/data.js?v=atlas1"></script><script src="assets/school.js?v=d1"></script><script src="assets/atlas.js?v=dex37"></script><script src="assets/daily.js?v=d1"></script><script src="assets/app.js?v=undo1"></script>
+</div><script src="assets/data.js?v=atlas1"></script><script src="assets/reading.js?v=f1"></script><script src="assets/atlas.js?v=f1"></script><script src="assets/lessons.js?v=f1"></script><script src="assets/school.js?v=f1"></script><script src="assets/lab.js?v=f1"></script><script src="assets/daily.js?v=f1"></script><script src="assets/app.js?v=f1"></script>
 <script>
 
 const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖˋ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')
@@ -92,7 +92,7 @@ function say(s){
 }
 function path(t){let d=['','M12 15 H128','M12 60 Q68 56 128 10','M12 31 Q68 113 128 12','M12 10 L128 68'][t]
 return '<svg class="path" viewBox="0 0 140 82" aria-label="'+names[t]+'"><path d="'+d+'" fill="none" stroke="#177d78" stroke-width="7" stroke-linecap="round"/><circle cx="12" cy="'+[0,15,60,31,10][t]+'" r="6" fill="#ed9841"/></svg>'}
-let free=0;function home(){Daily.exit();zone=0;render(`<h2>聲調任務</h2><div class="row"><button data-day="open">今日任務</button><button data-day="book">錯題本</button></div><button class="go" onclick="start(0)">▶ 聽一聽，聲音一樣嗎？</button><div class="row" style="margin-top:16px"><select aria-label="自由練習範圍" onchange="free=+this.value">${['一聲、四聲','二聲、三聲','一到四聲'].map((s,i)=>'<option value="'+i+'" '+(free===i?'selected':'')+'>'+s+'</option>').join('')}</select><small>詞語題固定練四聲</small></div><div class="grid">${[1,2,3,6,4,5].map((m,i)=>btn(['〽','♫','◉','✦','◈','◇'][i]+' '+modes[m]+'<small>'+['跟著聲音飛','找對聲調','自己念，再聽','聽詞尾的音','親子一起玩','刀像哪一個？'][i]+'</small>','start('+m+')','tile')).join('')}</div><div class="row">${btn('37 張記憶卡','card(0)','go')}${btn('家長先看題目','parentPage()')} </div><p><small>自由練習每回 5 題，預設一聲、四聲。家長可以自訂範圍。</small></p><a id="back" href="#" onclick="explore('map');return false">← 回探險地圖</a>`)}
+let free=0;function home(){Daily.exit();zone=0;render(`<h2>聲調任務</h2><button data-lab="area:4">八階聲調練習 →</button><div class="row"><button data-day="open">今日任務</button><button data-day="book">錯題本</button></div><button class="go" onclick="start(0)">▶ 聽一聽，聲音一樣嗎？</button><div class="row" style="margin-top:16px"><select aria-label="自由練習範圍" onchange="free=+this.value">${['一聲、四聲','二聲、三聲','一到四聲'].map((s,i)=>'<option value="'+i+'" '+(free===i?'selected':'')+'>'+s+'</option>').join('')}</select><small>詞語題固定練四聲</small></div><div class="grid">${[1,2,3,6,4,5].map((m,i)=>btn(['〽','♫','◉','✦','◈','◇'][i]+' '+modes[m]+'<small>'+['跟著聲音飛','找對聲調','自己念，再聽','聽詞尾的音','親子一起玩','刀像哪一個？'][i]+'</small>','start('+m+')','tile')).join('')}</div><div class="row">${btn('37 張記憶卡','card(0)','go')}${btn('家長先看題目','parentPage()')} </div><p><small>自由練習每回 5 題，預設一聲、四聲。家長可以自訂範圍。</small></p><a id="back" href="#" onclick="explore('map');return false">← 回探險地圖</a>`)}
 function card(i,flip=false){let [z,w,p]=cards[i],h=hints[z]
 render(`<h2>符號研究所　${i+1} / 37</h2><section class="card center"><small>${h?'字形聯想 • 猜猜像哪個符號？':'從例字裡找一找注音'}</small><div class="glyph pop">${flip?z:h?.[0]||w}</div>${flip?'<p>'+(h?h[0]+' → '+z+'　'+h[1]:'')+'</p><h2>'+w+'　'+p+'</h2>'+btn('聽例字',"say('"+w+"')",'sun'):btn('揭開注音','card('+i+',true)','go')} ${btn('下一張','card('+((i+1)%37)+')')}</section><div class="symbols">${cards.map(([s],j)=>btn(s,'card('+j+')',i===j?'on':'')).join('')}</div>`)}
 function candidates(m){
@@ -127,7 +127,7 @@ function stats(){
  return '<details><summary>學習紀錄　'+log.length+' 題</summary><small>首次獨立答對／已評量題數。跟讀由家長判斷，未評量不計入。</small>'+modes.slice(0,7).map((s,i)=>{let r=log.filter(x=>x.m===i&&x.ok!==null);return '<p>'+s+'　'+(r.length?r.filter(x=>x.ok&&!x.help).length+' / '+r.length:'尚未評量')+'</p>'}).join('')+'<h2>最近 20 題</h2>'+log.slice(0,20).map(x=>'<div class="line">'+stamp(x.at)+'　'+(x.zone?'第 '+Number(x.zone)+' 區　':'')+modes[x.m]+' • '+safeText(x.desc)+'<br>'+safeText(x.choice)+'　'+(x.ok===null?'待確認':x.ok?'✓':'再練')+(x.help?'（有提示）':'')+'</div>').join('')+'</details>'
 }
 function parentPage(m=mode){Daily.exit();zone=0;readTraining();syncStage(original().stage||1);app.className="";mode=m;render(`<h1>家長中心</h1><small>預覽與試聽都不計分。語音使用裝置的中文合成音，請先試聽，讀音不合適時可由家長示範。</small>
-<section class="card setup"><div class="row"><select aria-label="題型" onchange="parentPage(+this.value)">${modes.map((s,i)=>'<option value="'+i+'" '+(mode===i?'selected':'')+'>'+s+'</option>').join('')}</select><select aria-label="題數" onchange="n=+this.value;preview()">${[5,10,15,20].map(i=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' 題</option>').join('')}</select></div>
+<section class="card setup"><div class="row"><select aria-label="題型" onchange="parentPage(+this.value)">${modes.map((s,i)=>'<option value="'+i+'" '+(mode===i?'selected':'')+'>'+s+'</option>').join('')}</select><select aria-label="題數" onchange="n=+this.value;preview()">${[3,5,6,10,15,20].map(i=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' 題</option>').join('')}</select></div>
 ${mode===4?'<label><input type="checkbox" '+(limit?'checked':'')+' onchange="limit=this.checked;preview()"> 只選原地圖已開放的符號（第 '+stage+' 區）</label>':mode===5?'<p>刀、力、門、乃、下、一、兒、私</p>':names.map((s,i)=>!i||i===5&&mode<6?'':'<label><input type="checkbox" '+(ts.includes(i)?'checked':'')+' onchange="tone('+i+',this.checked)"> '+s+'</label>').join('')}
 <div><label><input type="checkbox" ${exam?'checked':''} onchange="exam=this.checked"> 道館測驗（最後再公布答案）</label></div><small>練習時可聽示範。換我念由家長評量。輕聲只出現在詞語題。曾答錯或需要提示的題目會優先複習。</small></section>
 <div id="preview"></div>${stats()}<details><summary>全部教材與答案</summary><div class="symbols">${cards.map(([s],i)=>btn(s,'card('+i+')')).join('')}</div>${[...bank,...words].map(q=>'<div class="row line">'+q.w+'　'+q.z+'　'+names[q.t]+btn('試聽',"say('"+q.w+"')")+'</div>').join('')}</details>`);preview()}
@@ -188,6 +188,13 @@ function repeatMissed(){deck=result.filter(r=>!r.ok||r.help).map(r=>({...r,opts:
 
 function syncStage(s){stage=s}
 function hunt(){limit=true;parentPage(4)}
+function modeTone(which,count,previewOnly){
+ zone=0;exam=false;limit=false;mode=which==='oral'?3:which==='words'?6:1
+ ts=mode===6?[1,2,3,4,5]:mode===3?[1,2,3,4]:[...which].map(Number)
+ n=mode===6?Math.min(count,words.length):count
+ if(previewOnly){parentPage(mode);return}
+ build();begin()
+}
 function regionTask(i){Daily.exit();free=i<2?0:i<4?1:2;start([0,1,2,3,6,1,3,7][i])}
 
 const root=$('app'),training=$('training'),starKey='zhuyin-tone-stars-v1'
@@ -247,7 +254,7 @@ function addTools(){
  const h=$('tone-history')
  if(h){h.innerHTML=historyBlock();root.insertAdjacentHTML('afterbegin','<div id="daily-analysis">'+Daily.report()+'</div>')}
  const links=root.querySelector('.shortcuts')
- if(links&&!root.querySelector('.daily-banner'))links.insertAdjacentHTML('beforebegin',Daily.banner())
+ if(links&&!root.querySelector('.daily-banner'))links.insertAdjacentHTML('beforebegin',Daily.banner()+Lab.suggest())
  const meter=root.querySelector('.journey-summary')
  if(meter&&log.length)meter.insertAdjacentHTML('afterend','<p class="record-done">聲調與配對　完成 '+rounds().length+' 回合　·　已作答 '+log.filter(x=>x.ok!==null).length+' 題</p>')
  root.querySelectorAll('[data-action^="explore|"]').forEach(b=>{
@@ -264,7 +271,8 @@ function addTools(){
 window.refreshJourney?.()
 addTools()
 new MutationObserver(rows=>{if(rows.some(r=>r.removedNodes.length))addTools()}).observe(root,{childList:true})
-if(location.hash==='#daily')Daily.open()
+if(['#learn','#numbers','#language','#classroom','#awards','#sounds','#plan','#check'].includes(location.hash))Lab.route(location.hash.slice(1))
+else if(location.hash==='#daily')Daily.open()
 else if(Atlas.ids.includes(location.hash.slice(1)))window.goPage(location.hash.slice(1))
 else if(location.hash==='#school')explore('school')
 else if(location.hash==='#review')Daily.notebook()
@@ -305,5 +313,5 @@ else if(location.hash==='#tone')home()
 <button onclick="document.getElementById('sync-file').click()">選擇進度檔合併</button>
 <input id="sync-file" type="file" accept=".json,application/json" hidden></section>
 </details></dialog>
-<script src="assets/qr.js"></script><script src="assets/sync.js?v=undo1"></script>
+<script src="assets/qr.js"></script><script src="assets/sync.js?v=f1"></script>
 </body></html>

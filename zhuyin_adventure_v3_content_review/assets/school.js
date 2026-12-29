@@ -34,9 +34,15 @@ const stories=[
  ['他還沒道歉','朋友踩到你，沒有道歉就走了。你還有點生氣。','先看看自己有沒有受傷','告訴他我很痛','一定要他馬上道歉','先照顧自己。受傷就找大人，也可以讓對方知道發生什麼事。','剛才你踩到我的腳了，很痛，請小心一點。'],
  ['輪到誰了','兩個人都說自己排在前面，講了好久還是沒辦法決定。','問老師能不能幫忙','商量用猜拳決定','把對方擠出去','想不到大家都接受的辦法時，可以請大人協助。','我們都想先玩，你願意用猜拳決定嗎？'],
  ['朋友沒有找我','好朋友今天找別人一起玩，你覺得有點孤單。','邀請別人一起玩','說出我有點失望','宣布以後都不當朋友','失望很正常。你可以先做自己喜歡的事，晚一點再約。','我有點失望，下次我們可以一起玩嗎？'],
- ['不敢問老師','你沒聽清楚要拿什麼，同學已經開始做了。','請老師再說一次','問身旁的同學','隨便拿一樣東西','不確定時可以問清楚，這也是自己解決問題的方法。','老師，我沒聽清楚，要拿哪一本書？']
+ ['不敢問老師','你沒聽清楚要拿什麼，同學已經開始做了。','請老師再說一次','問身旁的同學','隨便拿一樣東西','不確定時可以問清楚，這也是自己解決問題的方法。','老師，我沒聽清楚，要拿哪一本書？'],
+ ['一起違規嗎','朋友找你一起把同學的書包藏起來。','拒絕並提醒他','離開並告訴老師','怕失去朋友就照做','朋友的提議可以拒絕。','我不想藏別人的東西，我們去玩球吧。'],
+ ['不跟你好了','朋友說你不借玩具，就不跟你好。','告訴他我很難過','說我還想自己玩','把所有玩具都給他','你可以選擇什麼時候分享。','我想跟你玩，但我現在還不想借。'],
+ ['還是很痛','同學撞到你，說他不是故意的。','說出我還是很痛','請老師看有沒有受傷','悶著不說','不是故意的也可能讓人受傷。','我知道你不是故意的，但我需要休息一下。'],
+ ['球賽規則','朋友一直用手拿球，大家說好只能用腳踢。','先暫停說清楚規則','一起找老師協調','也開始犯規','可以先停下來討論，必要時求助。','我們先說好規則，再一起玩。'],
+ ['大家在笑','同學念錯字，旁邊有人起鬨。','鼓勵他再試一次','請大家不要笑','跟著大家笑','可以不跟著起鬨，給他重新嘗試的機會。','我們等一下，讓他再試一次。']
 ]
 stories.forEach(([label,voice,...rest],i)=>add(3,Number(i>=6),{label,voice,options:rest.slice(0,3),note:rest[3],phrase:rest[4]}))
+items.push(...Lessons.items)
 const lookup=new Map(items.map(q=>[q.id,q]))
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 const clean=rows=>(Array.isArray(rows)?rows:[]).filter(r=>r&&lookup.has(r.q)&&Number.isSafeInteger(r.at)&&r.at>0&&/^[0-9a-f]{24}$/.test(r.id)&&[true,false,null].includes(r.ok)).slice(0,1000).map(r=>({id:r.id,q:r.q,at:r.at,ok:r.ok,help:!!r.help,choice:String(r.choice??'').slice(0,32),end:!!r.end}))
@@ -49,7 +55,7 @@ const now=()=>deck[pos]
 const rows=()=>clean(api.history())
 const selection=(q,r)=>q.k===3?esc(q.options[Number(r.choice)]||'一起討論'):esc(r.choice)
 function report(data){
- const all=clean(data)
+ const all=clean(data).filter(r=>lookup.get(r.q).k<4)
  return `<section class="school sc-report"><h2>小一準備紀錄</h2><p>完成 ${all.filter(r=>r.end).length} 回合 · 共 ${all.length} 題</p>
  <div class="sc-stats">${subjects.map((name,i)=>{
   const results=all.filter(r=>lookup.get(r.q).k===i)
@@ -62,8 +68,8 @@ function report(data){
  ${B('家長預覽與出題','preview','green')}</section>`
 }
 function home(){
- const history=rows()
- return `<div class="sc-title"><div><small>入學前的每日小任務</small><h2>小一準備</h2></div>${B('家長先看題目','preview')}</div>
+ const history=rows().filter(r=>lookup.get(r.q).k<4)
+ return Lab.entry("school")+`<div class="sc-title"><div><small>入學前的每日小任務</small><h2>小一準備</h2></div>${B('家長先看題目','preview')}</div>
  <div class="sc-switch">${['先試試','加點挑戰'].map((s,i)=>B(s,'level:'+i,lv===i?'green':'')).join('')}</div>
  <div class="sc-grid">${subjects.map((name,i)=>B(icon(i)+'<span><b>'+name+'</b><small>'+topics[i][lv]+'</small><em>開始 3 題　→</em></span>','start:'+i,'sc-tile bg'+i)).join('')}</div>
  <p class="sc-caption">一次玩一關就好。已完成 ${history.filter(r=>r.end).length} 回合，點「家長」查看紀錄。</p>`
@@ -171,6 +177,7 @@ function act(cmd){
  if(a==='choose')speak(now().note+'。你可以這樣說。'+now().phrase)
 }
 function assigned(list){
+ if(list[0].unit)return Lab.assigned(list)
  deck=list;k=list[0].k;lv=list[0].lv;act('begin')
 }
 return {byId:id=>lookup.get(id),pool:(n,l)=>items.filter(q=>q.k===n&&q.lv===l),assigned,clean,report,render,act,stop,init:hooks=>{api=hooks},reset:()=>{view='home';stop()}}

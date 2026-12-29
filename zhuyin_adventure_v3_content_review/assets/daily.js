@@ -3,9 +3,9 @@ window.Daily=(()=>{
 'use strict'
 const day=t=>Math.floor((t+28800000)/86400000)
 const date=d=>new Date(d*86400000).toISOString().slice(5,10).replace('-','/')
-const kinds=['聽聲辨調','看注音念','拆音聽寫','數字拆解','友誼練習','聽指令','符號辨認','聽異同']
+const kinds=['聽聲辨調','看注音念','拆音聽寫','數字拆解','友誼練習','聽指令','符號辨認','聽異同',...Lessons.titles]
 const goals=[3,2,3,3,1], icons=['耳','念','拼','數','談']
-const schoolIndex=[2,5,3,4]
+const schoolIndex=[2,5,3,4,8,9,10,11,12]
 const source=(m,z)=>m===6?words.find(x=>x.z===z):bank.find(x=>x.z===z)
 let period=7,level=0,pair='',plans=[],active=false
 const button=(s,cmd,c='')=>'<button class="'+c+'" data-day="'+cmd+'">'+s+'</button>'
@@ -56,14 +56,15 @@ function confused(rows){
 }
 function summarize(){
  const rows=attempts(),today=day(Date.now()),now=rows.filter(r=>day(r.at)===today)
- const review=schedule(rows,today),counts=goals.map((n,k)=>Math.min(n,now.filter(r=>r.k===k).length))
+ const mask=Lab.pref('daily','11111')
+ const review=schedule(rows,today),counts=goals.map((n,k)=>mask[k]==='1'?Math.min(n,now.filter(r=>r.k===k).length):0)
  const need=Math.min(3,review.count+review.due.length)
- const total=12+need,done=counts.reduce((a,b)=>a+b,0)+Math.min(3,review.count)
+ const total=goals.reduce((a,b,i)=>a+b*Number(mask[i]),0)+need,done=counts.reduce((a,b)=>a+b,0)+Math.min(3,review.count)
  return {rows,today,review,counts,total,done}
 }
 function banner(){
  const {review,done,total}=summarize()
- return '<section class="daily-banner"><div><b>'+(done===total?'★ 今天完成了！':'今日任務　'+done+' / '+total)+'</b><progress value="'+done+'" max="'+total+'"></progress><small>'+(review.due.length?review.due.length+' 項到期複習':'聽、念、拼、算，再聊一個故事')+'</small></div>'+button(done===total?'看看紀錄':'開始練習 →','open','go')+'</section>'
+ return '<section class="daily-banner"><div><b>'+(done===total?'★ 今天完成了！':'今日任務　'+done+' / '+total)+'</b><progress value="'+done+'" max="'+total+'"></progress><small>'+(review.due.length?review.due.length+' 項到期複習':'依家長設定，分次完成')+'</small></div>'+button(done===total?'看看紀錄':'開始練習 →','open','go')+'</section>'
 }
 function toneQuestion(m,q,tones,other){
  const {w,z,t}=q
@@ -101,7 +102,8 @@ function row(list,title,sub,done=false){
  const i=plans.push(list)-1
  return '<div class="day-row"><div><b>'+title+'</b><small>'+sub+'</small></div>'+button(done?'再練':'開始','play:'+i,done?'':'go')+'</div>'
 }
-function open(){
+function open(keep=false){
+ if(!keep)level=Lab.pref('level',0)
  active=true;zone=0;School.stop();plans=[]
  const {rows,today,review,counts,total,done}=summarize()
  const top=confused(rows.filter(r=>day(r.at)>=today-6)).find(([s])=>!s.includes('5'))
@@ -109,12 +111,13 @@ function open(){
  const tones=mix([...toneSet].map(Number))
  const block=review.due.slice(0,Math.max(0,3-review.count)).map(r=>row([retry(r)],'複習 · '+kinds[r.k],'第 '+(r.step+1)+' 次複習')).join('')
  const tasks=goals.map((goal,k)=>{
+  if(Lab.pref('daily','11111')[k]!=='1')return ''
   const remain=goal-counts[k]
   return row(practice(k,remain||goal,rows,tones),'<i class="day-icon day-'+k+'">'+icons[k]+'</i>'+kinds[k],counts[k]+' / '+goal+' 題'+(k===1?' · 請家長陪念':''),!remain)
  }).join('')
  render('<div class="day-panel"><div class="day-title"><h2>今日任務</h2><b>'+done+' / '+total+'</b></div><progress max="'+total+'" value="'+done+'"></progress><p>'+(done===total?'★ 今天的任務完成了，休息一下吧！':'選一項開始，做完可以先休息。')+'</p>'+
  '<div class="day-choices">'+button('先試試','level:0',level?'':'go')+button('加點挑戰','level:1',level?'go':'')+'</div><p>今天練 '+[...toneSet].map(t=>names[t]).join('、')+'　'+button('換聲調','pick')+'</p><div id="day-pick" hidden>'+['','14','23','1234'].map((v,i)=>button(['自動','一、四聲','二、三聲','全部四聲'][i],'pair:'+v)).join('')+'</div>'+
- block+tasks+button('錯題本 · '+review.all.length,'book')+' '+button('家長先看題目','preview')+'<small>每天最多安排 3 項到期複習。複習也會計入相同類型的任務。台灣時間午夜換日。</small></div>')
+ Lab.suggest()+block+tasks+button('錯題本 · '+review.all.length,'book')+' '+button('家長先看題目','preview')+'<small>每天最多安排 3 項到期複習。複習也會計入相同類型的任務。台灣時間午夜換日。</small></div>')
 }
 function preview(){
  const titles=[...app.querySelectorAll('.day-row b')].map(b=>b.lastChild.textContent)
@@ -129,6 +132,7 @@ function notebook(){
 function play(i){
  const list=plans[i];if(!list?.length)return
  active=true;zone=0
+ if(list[0].unit)return Lab.assigned(list)
  if(list[0].k!==undefined){quit();window.goPage('school');School.assigned(list);return}
  exam=false;deck=list;begin()
 }
@@ -161,8 +165,8 @@ document.addEventListener('click',e=>{
  if(action==='pick'){const el=$('day-pick');el.hidden=!el.hidden;return}
  if(action==='book')return notebook()
  if(action==='words'){active=false;zone=0;exam=false;deck=mix(words).map(q=>toneQuestion(6,q,[1,2,3,4,5]));return begin()}
- if(action==='level'){level=+v;pair=''}
- if(action==='pair')pair=v
+ if(action==='level'){level=+v;pair='';return open(true)}
+ if(action==='pair'){pair=v;return open(true)}
  open()
 })
 document.addEventListener('click',e=>{if(e.target.closest('.nav,#subnav,[data-link]'))active=false},true)

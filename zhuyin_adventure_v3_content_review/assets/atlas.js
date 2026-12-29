@@ -40,6 +40,8 @@ const table=[
 ["ㄤ", "胖丁", "ㄆㄤˋ", 0, 39],
 ["ㄥ", "耿鬼", "ㄍㄥˇ", 0, 94],
 ["ㄦ", "長耳兔", "ㄦˇ", 1, 428]]
+const full={"暴鯉龍": "ㄅㄠˋ ㄌㄧˇ ㄌㄨㄥˊ", "皮卡丘": "ㄆㄧˊ ㄎㄚˇ ㄑㄧㄡ", "妙蛙種子": "ㄇㄧㄠˋ ㄨㄚ ㄓㄨㄥˇ ㄗˇ", "風速狗": "ㄈㄥ ㄙㄨˋ ㄍㄡˇ", "呆呆獸": "ㄉㄞ ㄉㄞ ㄕㄡˋ", "土龍弟弟": "ㄊㄨˇ ㄌㄨㄥˊ ㄉㄧˋ ㄉㄧˋ", "黏美龍": "ㄋㄧㄢˊ ㄇㄟˇ ㄌㄨㄥˊ", "路卡利歐": "ㄌㄨˋ ㄎㄚˇ ㄌㄧˋ ㄡ", "蓋歐卡": "ㄍㄞˋ ㄡ ㄎㄚˇ", "卡比獸": "ㄎㄚˇ ㄅㄧˇ ㄕㄡˋ", "火焰鳥": "ㄏㄨㄛˇ ㄧㄢˋ ㄋㄧㄠˇ", "菊石獸": "ㄐㄩˊ ㄕˊ ㄕㄡˋ", "青綿鳥": "ㄑㄧㄥ ㄇㄧㄢˊ ㄋㄧㄠˇ", "小火龍": "ㄒㄧㄠˇ ㄏㄨㄛˇ ㄌㄨㄥˊ", "沼王": "ㄓㄠˇ ㄨㄤˊ", "超夢": "ㄔㄠ ㄇㄥˋ", "閃電鳥": "ㄕㄢˇ ㄉㄧㄢˋ ㄋㄧㄠˇ", "弱丁魚": "ㄖㄨㄛˋ ㄉㄧㄥ ㄩˊ", "走路草": "ㄗㄡˇ ㄌㄨˋ ㄘㄠˇ", "刺尾蟲": "ㄘˋ ㄨㄟˇ ㄔㄨㄥˊ", "三地鼠": "ㄙㄢ ㄉㄧˋ ㄕㄨˇ", "伊布": "ㄧ ㄅㄨˋ", "尾立": "ㄨㄟˇ ㄌㄧˋ", "圓陸鯊": "ㄩㄢˊ ㄌㄨˋ ㄕㄚ", "阿勃梭魯": "ㄚ ㄅㄛˊ ㄙㄨㄛ ㄌㄨˇ", "波克比": "ㄅㄛ ㄎㄜˋ ㄅㄧˇ", "可達鴨": "ㄎㄜˇ ㄉㄚˊ ㄧㄚ", "椰蛋樹": "ㄧㄝ ㄉㄢˋ ㄕㄨˋ", "袋獸": "ㄉㄞˋ ㄕㄡˋ", "黑魯加": "ㄏㄟ ㄌㄨˇ ㄐㄧㄚ", "傲骨燕": "ㄠˋ ㄍㄨˇ ㄧㄢˋ", "勾魂眼": "ㄍㄡ ㄏㄨㄣˊ ㄧㄢˇ", "安瓢蟲": "ㄢ ㄆㄧㄠˊ ㄔㄨㄥˊ", "噴火龍": "ㄆㄣ ㄏㄨㄛˇ ㄌㄨㄥˊ", "胖丁": "ㄆㄤˋ ㄉㄧㄥ", "耿鬼": "ㄍㄥˇ ㄍㄨㄟˇ", "長耳兔": "ㄔㄤˊ ㄦˇ ㄊㄨˋ"}
+let mask='show',reveal=false
 const cues=Object.fromEntries(table.map(([w,name,sound,i,id])=>[w,[id,name,name[i],sound]]))
 const pad=id=>String(id).padStart(3,'0');
 function referenceUrl(id){return `https://assets.pokemon.com/assets/cms2/img/pokedex/full/${pad(id)}.png`}
@@ -66,6 +68,8 @@ const idioms=[
 '半途而廢 ㄅㄢˋ ㄊㄨˊ ㄦˊ ㄈㄟˋ 事情只做了一半就放棄了。 這幅拼圖有點難，我想再試試，不想半途而廢。',
 '千變萬化 ㄑㄧㄢ ㄅㄧㄢˋ ㄨㄢˋ ㄏㄨㄚˋ 變化非常多。 天上的雲千變萬化，一下像魚，一下像馬。',
 '守株待兔 ㄕㄡˇ ㄓㄨ ㄉㄞˋ ㄊㄨˋ 只想等好運來，自己卻不努力。 想要進球，就要主動跑位，不能守株待兔。']
+characters.push(...Reading.groups)
+idioms.push(...Reading.sayings)
 const words=characters.flatMap(([group,...items])=>items.map(s=>[...s.split(' '),group]))
 const sayings=idioms.map(s=>{const [w,...a]=s.split(' ');return [w,a.slice(0,4),...a.slice(4)]})
 const nums=[1,2,3,4,5,6,7,8,9]
@@ -115,13 +119,16 @@ function select(p){
 }
 const jump=(p,t)=>'<button data-link="'+p+'">'+t+'</button>'
 function links(){
- return '<div class="shortcuts">'+[['chart','ㄅ','注音總表','37 個符號'],['tone','♫','聲調練習','聽音與跟讀'],['han','字','生活國字','42 個常用字'],['idioms','言','簡單成語','12 個生活例句'],['math','×','九九乘法','看圖學乘法'],['school','✓','小一準備','每次 3 題']].map(([p,i,t,d])=>jump(p,'<i>'+i+'</i><span>'+t+'<small>'+d+'</small></span>')).join('')+'</div>'
+ return '<div class="shortcuts">'+[['chart','ㄅ','注音總表','37 個符號'],['tone','♫','聲調練習','聽音與跟讀'],['han','字','生活國字','150 個常用字'],['idioms','言','簡單成語','50 個生活例句'],['math','×','九九乘法','看圖學乘法'],['school','✓','小一準備','每次 3 題']].map(([p,i,t,d])=>jump(p,'<i>'+i+'</i><span>'+t+'<small>'+d+'</small></span>')).join('')+'</div>'
 }
 function detail(p){
  const [w,z,a,b]=data[p][current[p]]
  if(p==='chart'){
   const [,name,letter,sound]=cues[w],hint=typeof hints==='undefined'?null:hints[w]
-  return ['<div class="cue"><div>'+picture(w)+'<strong>'+w+'</strong></div><b>'+name.replace(letter,'<em>'+letter+'</em>')+'</b><div>'+letter+'　'+sound.replace(w,'<em>'+w+'</em>')+'</div>'+(hint?'<small>像「'+hint[0]+'」的形狀</small>':'')+'</div>',name+'的'+letter+'。'+name]
+  const hidden=['symbol','photo'].includes(mask)&&!reveal
+  if(hidden)return ['<div class="cue-guess">'+(mask==='symbol'?picture(w)+'<b>'+name+'</b>':'<strong>'+w+'</strong>')+'<button data-study="reveal">看答案</button></div>',mask==='symbol'?name:letter]
+  const spelled='<div class="whole">'+[...name].map((c,i)=>'<span>'+c+'<small>'+full[name].split(' ')[i]+'</small></span>').join('')+'</div>'
+  return ['<div class="cue"><div>'+picture(w)+'<strong>'+w+'</strong></div><b>'+name.replace(letter,'<em>'+letter+'</em>')+'</b><div>'+letter+'　'+sound.replace(w,'<em>'+w+'</em>')+'</div>'+(mask==='full'?spelled:'')+(hint?'<small>像「'+hint[0]+'」的形狀</small>':'')+'</div>',mask==='full'?[...name].join('。')+'。'+name:name+'的'+letter+'。'+name]
 
  }
  if(p==='math'){
@@ -135,7 +142,7 @@ function render(p,history){
  const learned=clean(history),idx=current[p],list=data[p]
  const done=i=>learned.includes(p+'-'+list[i].slice(0,p==='math'?2:1).join(''))
  const tile=(i,t,cls='')=>'<button class="'+cls+(done(i)?' studied':'')+'" data-cell="'+i+'" aria-pressed="'+(idx===i)+'">'+t+'</button>'
- const grid=(start,end)=>list.slice(start,end).map(([c,n,,j],i)=>tile(start+i,p==='chart'?picture(c)+c+'<small>'+cues[c][2]+'</small>':c)).join('')
+ const grid=(start,end)=>list.slice(start,end).map(([c,n,,j],i)=>tile(start+i,p==='chart'?(mask==='photo'?c:picture(c)+(mask==='symbol'?'':c+'<small>'+cues[c][2]+'</small>')):c)).join('')
  const group=(t,s,e)=>'<h3>'+t+'</h3><div class="sheet">'+grid(s,e)+'</div>'
  let body=''
  if(p==='chart')body=group('聲母',0,21)+group('介音',21,24)+group('韻母',24,37)+'<p>一聲不標調號　ˊ 二聲　ˇ 三聲　ˋ 四聲　˙ 輕聲</p>'
@@ -145,7 +152,8 @@ function render(p,history){
   const [x,y]=list[idx]
   body='<div class="times"><span>×</span>'+nums.map(a=>'<span class="'+(x===a?'lit':'')+'">'+a+'</span>').join('')+nums.map(b=>'<span class="'+(y===b?'lit':'')+'">'+b+'</span>'+nums.map(a=>tile((a-1)*9+b-1,'<span aria-label="'+a+' 乘以 '+b+' 等於 '+a*b+'">'+a*b+'</span>',a===x||b===y?'lit':'')).join('')).join('')+'</div><p>上面看每排幾顆，左邊看有幾排。點答案就能數一數。</p>'
  }
- return '<section class="atlas '+p+'"><div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card"><div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" aria-pressed="'+done(idx)+'">'+(done(idx)?'★ 已學過<br><small style="color:inherit;margin:0;font-size:12px">點此取消</small>':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status"></small></div><div class="catalog">'+body+'</div></div></section>'
+ const controls=p==='chart'?'<div class="masks">'+['自由看','藏注音','藏圖片','完整拼讀'].map((t,i)=>'<button data-study="mode:'+i+'" aria-pressed="'+(mask===['show','symbol','photo','full'][i])+'">'+t+'</button>').join('')+'</div>':''
+ return Lab.entry(p)+'<section class="atlas '+p+'">'+controls+'<div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card"><div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" aria-pressed="'+done(idx)+'">'+(done(idx)?'★ 已學過<br><small style="color:inherit;margin:0;font-size:12px">點此取消</small>':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status"></small></div><div class="catalog">'+body+'</div></div></section>'
 }
 function act(p,b,paint,mark){
  if(!ids.includes(p))return
@@ -161,6 +169,10 @@ function act(p,b,paint,mark){
   }catch{fail()}
   return
  }
+ if(cmd==='mark'&&p==='chart'){mark(key(p),b.getAttribute('aria-pressed')!=='true');paint();return}
+ if(cmd==='reveal'){reveal=true;paint();return}
+ reveal=false
+ if(cmd?.startsWith('mode:')){mask=['show','symbol','photo','full'][+cmd.slice(5)];paint();return}
  if(cmd==='mark')mark(key(p),b.getAttribute('aria-pressed')!=='true')
  else current[p]=cmd==='next'?(current[p]+1)%data[p].length:+b.dataset.cell
  paint()
@@ -171,5 +183,5 @@ function report(history){
  const done=clean(history)
  return '<section class="card"><h2>學習總表</h2><p>孩子點過「學過了」的項目，與家長評量分開。</p>'+ids.map(p=>{const rows=data[p].filter(r=>done.includes(p+'-'+r.slice(0,p==='math'?2:1).join('')));return '<details><summary>'+titles[p]+'　'+rows.length+' / '+data[p].length+'</summary>'+rows.map(r=>p==='math'?r.join('×'):r[0]).join('、')+'</details>'}).join('')+'</section>'
 }
-return {render,act,report,clean,marks,resolve,merge,update,ids,select,links}
+return {data,picture,render,act,report,clean,marks,resolve,merge,update,ids,select,links}
 })()
