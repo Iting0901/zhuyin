@@ -47,7 +47,7 @@
 #sync-panel svg{width:min(100%,360px);height:auto;display:block;margin:auto}
 @media print{#sync-panel,#sync-open{display:none}}
 #sync-panel input:not([hidden]){max-width:100%;width:100%;padding:12px;border:1px solid #bed5c6;border-radius:12px;font-size:16px}#sync-panel summary{padding:9px 0;cursor:pointer}#cloud-status{color:#176244}
-</style><link rel="stylesheet" href="assets/school.css?v=atlas1"><link rel="stylesheet" href="assets/atlas.css?v=atlas1"></head>
+</style><link rel="stylesheet" href="assets/school.css?v=atlas1"><link rel="stylesheet" href="assets/atlas.css?v=pic1"></head>
 <body>
 <header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢學習探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">學習探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition"><button id="sync-open">⇄ 跨裝置進度</button></span></div></header>
 <div class="shell main-shell">
@@ -58,7 +58,7 @@
 <div role="alert" id="tone-alert" hidden>聲調紀錄尚未存入裝置。請先到「家長」匯出 JSON 備份。</div><main id="app"></main><section id="training" hidden><div id="lesson"></div><div id="msg" role="status"></div></section>
 <aside class="parent-resources"><div><span aria-hidden="true">🎒</span><div><h2>給一起冒險的大人</h2><p>孩子負責好奇，你負責陪伴。課程與教材都放在這裡。</p></div></div><div class="resource-links"><a href="content_v3.html">📘 V3 完整教學內容 <span aria-hidden="true">↗</span></a><a href="curriculum.html">📚 37符號課程與32項任務 <span aria-hidden="true">↗</span></a><a href="printables/zhuyin_adventure_complete.pdf">🖨️ A4 列印教材 <span aria-hidden="true">↗</span></a></div><p class="resource-note">既有遊戲題庫與列印教材尚未全面校訂；符號讀音與標準筆順請配合教育部示範。</p></aside>
 <footer><a class="footer-brand" href="index.html">✦ 寶可夢學習探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
-</div><script src="assets/data.js?v=atlas1"></script><script src="assets/school.js?v=atlas1"></script><script src="assets/atlas.js?v=undo1"></script><script src="assets/app.js?v=undo1"></script>
+</div><script src="assets/data.js?v=atlas1"></script><script src="assets/school.js?v=atlas1"></script><script src="assets/atlas.js?v=pic1"></script><script src="assets/app.js?v=undo1"></script>
 <script>
 
 const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖˋ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')

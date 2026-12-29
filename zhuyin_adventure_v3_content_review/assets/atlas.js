@@ -11,6 +11,20 @@ const table=[
 ['ㄚ','阿柏蛇','ㄚ'],['ㄛ','波波','ㄅㄛ'],['ㄜ','可達鴨','ㄎㄜˇ'],['ㄝ','巴大蝶','ㄉㄧㄝˊ',2],
 ['ㄞ','呆呆獸','ㄉㄞ'],['ㄟ','雷丘','ㄌㄟˊ'],['ㄠ','喵喵','ㄇㄧㄠ'],['ㄡ','六尾','ㄌㄧㄡˋ'],
 ['ㄢ','穿山鼠','ㄕㄢ',1],['ㄣ','噴火龍','ㄆㄣ'],['ㄤ','胖丁','ㄆㄤˋ'],['ㄥ','耿鬼','ㄍㄥˇ'],['ㄦ','捲捲耳','ㄦˇ',2]]
+// Static picture cues from the original ten illustrations. Keep old examples and progress IDs.
+const cues={
+ ㄅ:[133,'伊布','布','ㄅㄨˋ'],ㄆ:[25,'皮卡丘','皮','ㄆㄧˊ'],ㄇ:[1,'妙蛙種子','妙','ㄇㄧㄠˋ'],ㄈ:[35,'粉紅色的皮皮','粉','ㄈㄣˇ'],
+ ㄉ:[39,'胖丁','丁','ㄉㄧㄥ'],ㄊ:[54,'可達鴨的頭','頭','ㄊㄡˊ'],ㄋ:[7,'傑尼龜','尼','ㄋㄧˊ'],ㄌ:[149,'快龍','龍','ㄌㄨㄥˊ'],
+ ㄍ:[7,'傑尼龜','龜','ㄍㄨㄟ'],ㄎ:[143,'卡比獸','卡','ㄎㄚˇ'],ㄏ:[4,'小火龍','火','ㄏㄨㄛˇ'],
+ ㄐ:[7,'傑尼龜','傑','ㄐㄧㄝˊ'],ㄑ:[25,'皮卡丘','丘','ㄑㄧㄡ'],ㄒ:[4,'小火龍','小','ㄒㄧㄠˇ'],
+ ㄓ:[1,'妙蛙種子','種','ㄓㄨㄥˇ'],ㄔ:[149,'快龍的翅膀','翅','ㄔˋ'],ㄕ:[143,'卡比獸','獸','ㄕㄡˋ'],ㄖ:[133,'柔軟的毛','柔','ㄖㄡˊ'],
+ ㄗ:[54,'可達鴨的嘴','嘴','ㄗㄨㄟˇ'],ㄘ:[1,'草系的妙蛙種子','草','ㄘㄠˇ'],ㄙ:[133,'四隻腳','四','ㄙˋ'],
+ ㄧ:[133,'伊布','伊','ㄧ'],ㄨ:[1,'妙蛙種子','蛙','ㄨㄚ'],ㄩ:[1,'綠色的種子','綠','ㄌㄩˋ'],
+ ㄚ:[54,'可達鴨','鴨','ㄧㄚ'],ㄛ:[54,'摸摸頭','摸','ㄇㄛ'],ㄜ:[54,'可達鴨','可','ㄎㄜˇ'],ㄝ:[7,'傑尼龜','傑','ㄐㄧㄝˊ'],
+ ㄞ:[149,'快龍','快','ㄎㄨㄞˋ'],ㄟ:[25,'黑色的耳尖','黑','ㄏㄟ'],ㄠ:[4,'小火龍','小','ㄒㄧㄠˇ'],ㄡ:[143,'卡比獸','獸','ㄕㄡˋ'],
+ ㄢ:[7,'藍色的傑尼龜','藍','ㄌㄢˊ'],ㄣ:[39,'粉紅色的胖丁','粉','ㄈㄣˇ'],ㄤ:[39,'胖丁','胖','ㄆㄤˋ'],ㄥ:[149,'橙色的快龍','橙','ㄔㄥˊ'],ㄦ:[133,'伊布的耳朵','耳','ㄦˇ']
+}
+const picture=w=>'<img src="assets/pokemon/'+cues[w][0]+'.png" alt="" width="96" height="96" draggable="false">'
 const characters=[
 ['家人','人 ㄖㄣˊ 大人 我想和大人一起看書。','我 ㄨㄛˇ 我們 我們一起踢球。','你 ㄋㄧˇ 你好 你好，我叫小明。','他 ㄊㄚ 他們 他們在玩球。','爸 ㄅㄚˋ 爸爸 爸爸在煮飯。','媽 ㄇㄚ 媽媽 媽媽在看書。','家 ㄐㄧㄚ 回家 放學後，我要回家。','小 ㄒㄧㄠˇ 小狗 小狗在草地上跑。'],
 ['大自然','日 ㄖˋ 日出 我們早起看日出。','月 ㄩㄝˋ 月亮 月亮像一艘船。','山 ㄕㄢ 爬山 星期天一起去爬山。','水 ㄕㄨㄟˇ 喝水 運動後要喝水。','火 ㄏㄨㄛˇ 火車 火車開進了山洞。','木 ㄇㄨˋ 木頭 桌子是木頭做的。','雨 ㄩˇ 下雨 下雨了，記得帶傘。','花 ㄏㄨㄚ 開花 小樹開花了。'],
@@ -84,8 +98,10 @@ function links(){
 function detail(p){
  const [w,z,a,b]=data[p][current[p]]
  if(p==='chart'){
-  const name=z,letter=name[b||0],hint=typeof hints==='undefined'?null:hints[w]
-  return ['<strong>'+w+'</strong><div><b>'+name.replace(letter,'<em>'+letter+'</em>')+'</b><div>'+letter+'　'+a.replace(w,'<em>'+w+'</em>')+'</div>'+(hint?'<small>像「'+hint[0]+'」的形狀</small>':'')+'</div>',name+'的'+letter+'。'+name]
+  const [,name,letter,sound]=cues[w],hint=typeof hints==='undefined'?null:hints[w]
+  const more=name===z?'':'<small>也在「'+z.replace(z[b||0],'<em>'+z[b||0]+'</em>')+'」裡　'+a+'</small>'
+  return ['<div class="cue"><div>'+picture(w)+'<strong>'+w+'</strong></div><b>'+name.replace(letter,'<em>'+letter+'</em>')+'</b><div>'+letter+'　'+sound.replace(w,'<em>'+w+'</em>')+'</div>'+more+(hint?'<small>像「'+hint[0]+'」的形狀</small>':'')+'</div>',name+'的'+letter+'。'+name]
+
  }
  if(p==='math'){
   const sum=Array(z).fill(w).join(' + ')
@@ -98,7 +114,7 @@ function render(p,history){
  const learned=clean(history),idx=current[p],list=data[p]
  const done=i=>learned.includes(p+'-'+list[i].slice(0,p==='math'?2:1).join(''))
  const tile=(i,t,cls='')=>'<button class="'+cls+(done(i)?' studied':'')+'" data-cell="'+i+'" aria-pressed="'+(idx===i)+'">'+t+'</button>'
- const grid=(start,end)=>list.slice(start,end).map(([c,n,,j],i)=>tile(start+i,c+(p==='chart'?'<small>'+n[j||0]+'</small>':''))).join('')
+ const grid=(start,end)=>list.slice(start,end).map(([c,n,,j],i)=>tile(start+i,p==='chart'?picture(c)+c+'<small>'+cues[c][2]+'</small>':c)).join('')
  const group=(t,s,e)=>'<h3>'+t+'</h3><div class="sheet">'+grid(s,e)+'</div>'
  let body=''
  if(p==='chart')body=group('聲母',0,21)+group('介音',21,24)+group('韻母',24,37)+'<p>一聲不標調號　ˊ 二聲　ˇ 三聲　ˋ 四聲　˙ 輕聲</p>'

@@ -86,3 +86,23 @@ body:not([data-section=progress]) .parent-resources{display:none}
  .catalog button{scroll-margin-top:290px}
 }
 @media(min-width:651px) and (max-width:850px){.hero-scene{height:220px;margin:0}.adventure-hero{grid-template-columns:1fr 1fr;min-height:0}}
+.chart .sheet img{display:block;width:94%;height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto 3px}
+.chart .sheet button{min-width:0;padding:5px 0 7px;line-height:1.18}
+.chart .sheet small{display:inline-block;margin-left:3px}
+.chart .sheet button[aria-pressed=true]{background:#d5f3db;color:#1a533e}
+.cue>div:first-child{display:flex;align-items:center;justify-content:center;gap:14px}
+.cue img{width:136px;height:136px;object-fit:contain}
+.cue b{display:block;margin-top:4px}
+.cue small{margin:1px 0}
+@media(max-width:850px){
+ .chart .sheet{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+ .chart .sheet img{max-width:78px}
+ .cue{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;width:100%}
+ .cue>div:first-child{grid-row:1/3;gap:4px}
+ .cue img{width:clamp(60px,20vw,92px);height:auto}
+ .cue strong{padding:3px 6px;font-size:clamp(32px,10vw,50px)}
+ .cue b{font-size:18px;line-height:1.35;margin:0}
+ .cue small{grid-column:1/-1;font-size:13px}
+ .chart .atlas-actions{margin-top:8px}
+}
+@media print{.chart .sheet img{max-width:42px}.chart .sheet{grid-template-columns:repeat(7,1fr)}}
