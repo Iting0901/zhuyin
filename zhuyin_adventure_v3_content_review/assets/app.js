@@ -9,9 +9,9 @@ function refresh(){
  if(unsaved)return
  try{const raw=localStorage.getItem(key);if(raw)state={...structuredClone(base),...JSON.parse(raw)}}catch{}
 }
-window.addEventListener('progress-merged',()=>{refresh();if(['progress','story','symbols'].includes(page))render()})
+window.addEventListener('progress-merged',()=>{refresh();if(Atlas.ids.includes(page)||['progress','story','symbols'].includes(page))render()})
 window.addEventListener('storage',e=>{
- if(e.key===key&&!unsaved){refresh();if(page==='progress'||page==='map'||page==='story')render()}
+ if(e.key===key&&!unsaved){refresh();if(Atlas.ids.includes(page)||page==='progress'||page==='map'||page==='story')render()}
 })
 window.addEventListener('pageshow',e=>{if(e.persisted){refresh();if(page!=='write')render()}})
 const dateLabel=d=>new Date(d).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
@@ -70,7 +70,7 @@ el.addEventListener('click',e=>{
 })
 el.addEventListener('click',e=>{
  const b=e.target.closest('[data-study],[data-cell]')
- if(b)Atlas.act(page,b,render,k=>{refresh();state.atlas=Atlas.clean([...Atlas.clean(state.atlas),k]);save()})
+ if(b)Atlas.act(page,b,render,(k,on)=>{refresh();Atlas.update(state,k,on);save()})
 })
 function render(){
  if($('training').hidden)Atlas.select(page)

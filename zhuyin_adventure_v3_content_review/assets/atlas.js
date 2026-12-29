@@ -39,6 +39,33 @@ const titles={chart:'寶可夢注音總表',han:'生活國字',idioms:'簡單成
 const ids=Object.keys(data)
 const keys=new Set(ids.flatMap(k=>data[k].map(r=>k+'-'+r.slice(0,k==='math'?2:1).join(''))))
 const clean=arr=>[...new Set(Array.isArray(arr)?arr.filter(x=>keys.has(x)):[])].sort()
+// Signed timestamps retain unmarks when merging with an older device.
+function marks(raw){
+ const result={}
+ for(const k of keys){
+  const n=raw?.[k]
+  if(Number.isSafeInteger(n)&&n&&Math.abs(n)<8.64e15)result[k]=n
+ }
+ return result
+}
+function update(state,k,on){
+ const times=marks(state.atlasTimes)
+ times[k]=(on?1:-1)*Math.max(Date.now(),Math.abs(times[k]||0)+1)
+ state.atlasTimes=times
+ state.atlas=resolve(state.atlas,times)
+}
+function resolve(list,times){
+ return clean([...clean(list),...Object.keys(times)]).filter(k=>!(times[k]<0))
+}
+function merge(a,b){
+ const times=marks(a.atlasTimes)
+ for(const [k,n] of Object.entries(marks(b.atlasTimes))){
+  const old=times[k]||0
+  if(Math.abs(n)>Math.abs(old)||Math.abs(n)===Math.abs(old)&&n<old)times[k]=n
+ }
+ a.atlasTimes=times
+ a.atlas=resolve([...a.atlas,...b.atlas],times)
+}
 const routes=[['chart','總表'],['tone','聲調'],['symbols','圖鑑'],['quiz','尋寶'],['write','書寫'],['blend','拼音'],['story','故事']]
 const sub=page=>routes.some(([p])=>p===page)?routes:['han','idioms'].includes(page)?[['han','認國字'],['idioms','學成語']]:[]
 const current={chart:0,han:0,idioms:0,math:11}
@@ -81,7 +108,7 @@ function render(p,history){
   const [x,y]=list[idx]
   body='<div class="times"><span>×</span>'+nums.map(a=>'<span class="'+(x===a?'lit':'')+'">'+a+'</span>').join('')+nums.map(b=>'<span class="'+(y===b?'lit':'')+'">'+b+'</span>'+nums.map(a=>tile((a-1)*9+b-1,'<span aria-label="'+a+' 乘以 '+b+' 等於 '+a*b+'">'+a*b+'</span>',a===x||b===y?'lit':'')).join('')).join('')+'</div><p>上面看每排幾顆，左邊看有幾排。點答案就能數一數。</p>'
  }
- return '<section class="atlas '+p+'"><div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card"><div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" '+(done(idx)?'disabled':'')+'>'+(done(idx)?'★ 已學過':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status"></small></div><div class="catalog">'+body+'</div></div></section>'
+ return '<section class="atlas '+p+'"><div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card"><div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" aria-pressed="'+done(idx)+'">'+(done(idx)?'★ 已學過<br><small style="color:inherit;margin:0;font-size:12px">點此取消</small>':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status"></small></div><div class="catalog">'+body+'</div></div></section>'
 }
 function act(p,b,paint,mark){
  if(!ids.includes(p))return
@@ -97,7 +124,7 @@ function act(p,b,paint,mark){
   }catch{fail()}
   return
  }
- if(cmd==='mark')mark(key(p))
+ if(cmd==='mark')mark(key(p),b.getAttribute('aria-pressed')!=='true')
  else current[p]=cmd==='next'?(current[p]+1)%data[p].length:+b.dataset.cell
  paint()
  const card=document.querySelector('.focus-card')
@@ -107,5 +134,5 @@ function report(history){
  const done=clean(history)
  return '<section class="card"><h2>學習總表</h2><p>孩子點過「學過了」的項目，與家長評量分開。</p>'+ids.map(p=>{const rows=data[p].filter(r=>done.includes(p+'-'+r.slice(0,p==='math'?2:1).join('')));return '<details><summary>'+titles[p]+'　'+rows.length+' / '+data[p].length+'</summary>'+rows.map(r=>p==='math'?r.join('×'):r[0]).join('、')+'</details>'}).join('')+'</section>'
 }
-return {render,act,report,clean,ids,select,links}
+return {render,act,report,clean,marks,resolve,merge,update,ids,select,links}
 })()
