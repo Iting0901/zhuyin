@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#e44b43">
-<title>寶可夢注音探險隊｜和夥伴一起學注音</title>
+<title>寶可夢學習探險隊｜注音、國語與數學</title>
 <meta name="description" content="選一隻寶可夢當夥伴，探索八個注音區域！透過聲音尋寶、足跡書寫、拼音與親子故事，慢慢認識37個注音符號。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=20261117-adventure">
@@ -47,20 +47,21 @@
 #sync-panel svg{width:min(100%,360px);height:auto;display:block;margin:auto}
 @media print{#sync-panel,#sync-open{display:none}}
 #sync-panel input:not([hidden]){max-width:100%;width:100%;padding:12px;border:1px solid #bed5c6;border-radius:12px;font-size:16px}#sync-panel summary{padding:9px 0;cursor:pointer}#cloud-status{color:#176244}
-</style><link rel="stylesheet" href="assets/school.css?v=school1"></head>
+</style><link rel="stylesheet" href="assets/school.css?v=atlas1"><link rel="stylesheet" href="assets/atlas.css?v=atlas1"></head>
 <body>
-<header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢注音探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">注音探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition">親子共玩 · 37 個注音符號</span></div></header>
+<header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢學習探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">學習探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition"><button id="sync-open">⇄ 跨裝置進度</button></span></div></header>
 <div class="shell main-shell">
-<nav class="nav" aria-label="主要功能"><button data-page="map" class="active">🗺️ 地圖</button><button data-page="school">🎒 小一準備</button><button data-page="symbols">📗 圖鑑</button><button data-page="quiz">🔎 尋寶</button><button data-page="write">✏️ 書寫</button><button data-page="blend">🧩 拼音</button><button data-page="story">📖 故事</button><button data-page="progress" class="parent-nav">👪 家長</button></nav><div style="text-align:right;margin:-10px 0 12px"><button id="sync-open">⇄ 跨裝置進度</button></div>
+<nav class="nav" aria-label="主要功能"><button data-page="map">首頁</button><button data-page="chart">注音</button><button data-page="han">國語</button><button data-page="math">數學</button><button data-page="school">小一準備</button><button data-page="progress" class="parent-nav">家長</button></nav>
+<nav id="subnav" aria-label="單元"></nav>
 <div id="status" role="status" aria-live="polite" class="status-toast"></div>
 <div role="alert" id="save-alert" hidden>這個瀏覽器無法存下練習。離開前請到「家長」匯出 JSON 備份。</div>
 <div role="alert" id="tone-alert" hidden>聲調紀錄尚未存入裝置。請先到「家長」匯出 JSON 備份。</div><main id="app"></main><section id="training" hidden><div id="lesson"></div><div id="msg" role="status"></div></section>
 <aside class="parent-resources"><div><span aria-hidden="true">🎒</span><div><h2>給一起冒險的大人</h2><p>孩子負責好奇，你負責陪伴。課程與教材都放在這裡。</p></div></div><div class="resource-links"><a href="content_v3.html">📘 V3 完整教學內容 <span aria-hidden="true">↗</span></a><a href="curriculum.html">📚 37符號課程與32項任務 <span aria-hidden="true">↗</span></a><a href="printables/zhuyin_adventure_complete.pdf">🖨️ A4 列印教材 <span aria-hidden="true">↗</span></a></div><p class="resource-note">既有遊戲題庫與列印教材尚未全面校訂；符號讀音與標準筆順請配合教育部示範。</p></aside>
-<footer><a class="footer-brand" href="index.html">✦ 寶可夢注音探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
-</div><script src="assets/data.js"></script><script src="assets/school.js?v=school1"></script><script src="assets/app.js?v=school1"></script>
+<footer><a class="footer-brand" href="index.html">✦ 寶可夢學習探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
+</div><script src="assets/data.js?v=atlas1"></script><script src="assets/school.js?v=atlas1"></script><script src="assets/atlas.js?v=atlas1"></script><script src="assets/app.js?v=atlas1"></script>
 <script>
 
-const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')
+const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖˋ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')
 const modes=['聽聽看','飛行路線','聽音選注音','換我念','符號尋寶','字形配對','詞語挑戰','混合挑戰']
 const labels=['聽兩個音，一樣嗎？','聽聲音，選一條路','聽聲音，選注音','看注音，自己念一遍','聽家長念，找出符號','看看國字，找相像的注音','聽聽最後一個字是第幾聲？']
 const names=['','一聲','二聲','三聲','四聲','輕聲']
@@ -77,7 +78,7 @@ const pool=()=>cards.slice(0,limit?([0,4,8,12,17,23,29,33,37][stage]||37):37)
 function render(html){
  syncStage(original().stage||1);
  $('app').hidden=true;$('training').hidden=false
- document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='tone'))
+ Atlas.select('tone')
  voiceId++;window.speechSynthesis?.cancel();app.innerHTML=scoreBar()+html;$('msg').textContent='';scrollTo(0,0)}
 function say(s){
  const id=++voiceId,ss=window.speechSynthesis,fail=()=>$('msg').textContent='無法播放，請家長依預覽內容示範。'
@@ -231,11 +232,14 @@ window.addEventListener('storage',e=>{if(e.key===key||e.key===starKey){readTrain
 window.addEventListener('pageshow',()=>readTraining())
 function explore(p){document.querySelector('.nav button[data-page="'+p+'"]').click()}
 function quit(){voiceId++;window.speechSynthesis?.cancel();training.hidden=true;root.hidden=false;app.innerHTML='';zone=0}
-const tab=document.createElement('button')
-tab.dataset.page='tone';tab.textContent='🎧 聲調'
-document.querySelector('.nav button[data-page="map"]').after(tab)
-tab.onclick=()=>{zone=0;home()}
-document.querySelector('.nav').addEventListener('click',e=>{School.stop();if(e.target.closest('button')!==tab)quit()},true)
+document.querySelector('.nav').addEventListener('click',()=>{School.stop();quit()},true)
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#subnav button,[data-link]')
+ if(!b)return
+ School.stop();quit()
+ const p=b.dataset.page||b.dataset.link
+ if(p==='tone')home();else window.goPage(p)
+})
 function toolsRow(body){return '<div class="tone-tools">'+body+'</div>'}
 function addTools(){
  readTraining()
@@ -243,8 +247,6 @@ function addTools(){
  if(h)h.innerHTML=historyBlock()
  const meter=root.querySelector('.journey-summary')
  if(meter&&log.length)meter.insertAdjacentHTML('afterend','<p class="record-done">聲調與配對　完成 '+rounds().length+' 回合　·　已作答 '+log.filter(x=>x.ok!==null).length+' 題</p>')
- const hero=root.querySelector('.hero-actions')
- if(hero)hero.insertAdjacentHTML('beforeend','<button class="btn" onclick="home()">🎧 聲調任務</button>')
  root.querySelectorAll('[data-action^="explore|"]').forEach(b=>{
  let i=Number(b.dataset.action.split('|')[1])
  b.parentNode.insertAdjacentHTML('beforeend','<button class="tone-task" onclick="zone='+i+';regionTask('+(i-1)+')">聲調挑戰　★ '+(Number(stars[i])||0)+(window.zoneCompleted(i)?'　✓ 已完成':'')+'</button>')
@@ -259,7 +261,8 @@ function addTools(){
 window.refreshJourney?.()
 addTools()
 new MutationObserver(rows=>{if(rows.some(r=>r.removedNodes.length))addTools()}).observe(root,{childList:true})
-if(location.hash==='#school')explore('school')
+if(Atlas.ids.includes(location.hash.slice(1)))window.goPage(location.hash.slice(1))
+else if(location.hash==='#school')explore('school')
 else if(location.hash==='#parent')parentPage()
 else if(location.hash==='#hunt')hunt()
 else if(location.hash==='#cards')card(0)
@@ -297,5 +300,5 @@ else if(location.hash==='#tone')home()
 <button onclick="document.getElementById('sync-file').click()">選擇進度檔合併</button>
 <input id="sync-file" type="file" accept=".json,application/json" hidden></section>
 </details></dialog>
-<script src="assets/qr.js"></script><script src="assets/sync.js?v=school1"></script>
+<script src="assets/qr.js"></script><script src="assets/sync.js?v=atlas1"></script>
 </body></html>

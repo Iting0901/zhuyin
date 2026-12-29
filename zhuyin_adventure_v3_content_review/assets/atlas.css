@@ -1,0 +1,88 @@
+.edition{max-width:48%;padding:0;border:0;margin-left:auto}
+.edition #sync-open{font-size:13px;white-space:normal;padding:6px 10px;line-height:1.35}
+.nav{display:grid;grid-template-columns:repeat(4,1fr) 1.45fr 1fr;gap:4px;margin:12px 0 15px;padding-bottom:12px}
+.nav button,.nav .parent-nav{margin:0;font-size:16px;padding:10px 0;color:#42594c;min-height:44px}
+.nav button.active{color:white}
+#subnav{display:flex;gap:5px;margin:-5px 0 15px}
+#subnav:empty{display:none}
+#subnav button{border:0;border-radius:10px;background:#eff0e6;color:#384f46;flex:1;min-height:42px;padding:3px;font-weight:bold}
+#subnav button.active{background:#ffe297;color:#724217}
+body:not([data-section=progress]) .parent-resources{display:none}
+.adventure-hero{min-height:250px}
+.hero-copy{padding:42px 0 38px 34px}
+.hero-pokemon{width:min(52%,235px);bottom:6px;left:12%}
+.hero-friend{width:min(36%,170px);right:6%;bottom:10px}
+.hero-scene .speech-bubble,.scene-caption{display:none}
+.shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 32px}
+.shortcuts button,.atlas button{border:1px solid #d6ddce;background:#fffef9;border-radius:15px;font-weight:bold;color:#284e43;box-shadow:0 3px #e0e3d6}
+.shortcuts button{display:flex;align-items:center;gap:16px;text-align:left;padding:22px;font-size:20px;--accent:#397868;--paper:#def2df;background:var(--paper);border-color:color-mix(in srgb,var(--accent) 28%,white)}
+.shortcuts button:nth-child(2),.shortcuts button:nth-child(5){--accent:#a75923;--paper:#ffedc9}
+.shortcuts button:nth-child(3){--accent:#416399;--paper:#dfedfa}
+.shortcuts button:nth-child(4){--accent:#a44861;--paper:#fce4e2}
+.shortcuts button:nth-child(6){--accent:#71609a;--paper:#eee8ff}
+.shortcuts i{background:#fffdf7;color:var(--accent);border-radius:35%;width:56px;line-height:56px;text-align:center;font-size:32px;font-style:normal;transform:rotate(-5deg);box-shadow:0 3px #233a3517}
+.shortcuts small,.atlas small{display:block;font-weight:500;font-size:14px;margin-top:5px;color:#50655c}
+.atlas-title,.atlas-actions,.term{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.atlas-title{margin:16px 0}
+.atlas-title h2{margin:0;font-size:24px}
+.atlas-title span{color:#8c5211;background:#ffebba;padding:6px 12px;border-radius:20px;font-weight:bold}
+.spread{display:grid;grid-template-columns:2fr 3fr;gap:26px;align-items:start}
+.focus-card{padding:22px 14px;background:#fff2d4;border:1px solid #e9d39e;border-radius:20px;position:sticky;top:15px;scroll-margin-top:8px}
+.term{justify-content:center;gap:24px;font-size:21px;line-height:1.6;text-align:center}
+.term strong{display:inline-block;font-size:70px;line-height:1.25;background:#fffdf8;border-radius:18px;padding:5px 16px}
+.han .term strong{display:block;width:1.5em;margin:auto;padding:4px;background:linear-gradient(90deg,transparent 49.5%,#ce8c6333 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#ce8c6333 50%,transparent 50.5%),#fffdf8;border:1px solid #eccbaa}
+.term b{font-size:27px}
+.term em{font-style:normal;color:#b43926}
+.term .sample{font-size:17px;color:#476458;margin-top:5px}
+.ruby{display:flex;gap:12px;justify-content:center;margin-bottom:10px}
+.ruby span{font-size:32px;min-width:48px}
+.ruby small{margin:0;font-size:16px}
+.atlas-actions{margin-top:17px;gap:6px}
+.atlas-actions button{flex:1;font-size:15px;padding:6px 0;min-height:44px;border-radius:12px}
+.atlas-actions button:first-child,.atlas button[aria-pressed=true]{background:#33745e;color:white;border-color:#33745e;box-shadow:0 3px #215040}
+.atlas-actions button:disabled{color:#8e500e;background:#ffe4a0}
+.sheet{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.catalog h3{margin:20px 0 10px;font-size:17px}
+.catalog h3:first-child{margin-top:0}
+.sheet button{position:relative;padding:8px 0;font-size:27px}
+.sheet small{color:inherit;font-size:15px;margin-top:1px}
+.han .sheet{grid-template-columns:repeat(5,1fr)}
+.idioms .sheet{grid-template-columns:repeat(3,1fr)}
+.idioms .sheet button{font-size:19px;min-height:56px}
+.studied:after{content:'★';color:#e99f18;font-size:11px;position:absolute;right:2px;top:0}
+.times{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:center;text-align:center;font-weight:bold}
+.times button,.times>span{display:grid;place-items:center;min-width:0;height:50px;font-size:18px;position:relative;padding:0;border-radius:9px}
+.times>span{background:#e1ebdb}
+.times .lit{background:#ffe2a1}
+.dots{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px}
+.dots i{width:12px;height:12px;background:#398575;border-radius:50%}
+.math .term>div:last-child{max-width:55%}
+@media(max-width:850px){
+.spread{grid-template-columns:1fr;gap:18px}.focus-card{position:static;padding:12px}
+.shortcuts{grid-template-columns:repeat(2,1fr);gap:10px}.shortcuts button{padding:14px;gap:10px}
+.hero-copy h2{font-size:26px}.hero-copy{padding:30px 0 25px 20px}
+}
+@media(max-width:650px){
+.top-inner{min-height:68px;gap:5px}.nav{gap:2px;margin:7px 0 10px;padding-bottom:8px}.nav button,.nav .parent-nav,#subnav button{font-size:13px}
+#subnav{gap:3px;margin:0 0 10px}#subnav button{padding:0}
+.adventure-hero{grid-template-columns:55% 45%;min-height:172px}
+.hero-copy{padding:20px 0 18px 12px}.hero-copy h2{font-size:clamp(17px,5.3vw,26px);margin:10px 0}.hero-copy .eyebrow{letter-spacing:0}
+.hero-actions{margin:0;display:block}.hero-actions .btn{font-size:13px;padding:9px}.hero-actions .btn.soft{display:none}
+.hero-scene{margin:0;height:auto;clip-path:ellipse(90% 85% at 90% 65%)}.hero-pokemon{width:85%;left:7%;bottom:12px}.hero-friend,.floating-symbol,.hero-scene .sun{display:none}
+.shortcuts{margin:12px 0 22px}.shortcuts button{padding:15px 9px;gap:8px;font-size:16px}.shortcuts i{width:36px;line-height:39px;font-size:24px}.shortcuts small{font-size:12px}
+.companion-bar{margin-bottom:10px;padding:4px 9px}.companion-bar .text-button{font-size:12px}.companion-bar span{display:none}
+.atlas-title{margin:10px 0}.atlas-title h2{font-size:20px}.atlas-title span{font-size:14px}
+.term{gap:12px;font-size:17px}.term b{font-size:22px}.term strong{font-size:54px}.term .sample{font-size:16px}
+.sheet{gap:5px}.sheet button{border-radius:10px;font-size:23px}.idioms .sheet{grid-template-columns:1fr 1fr}
+.atlas-actions button{font-size:14px}.times{gap:2px}.times button,.times>span{font-size:15px;height:42px;border-radius:6px;box-shadow:none}.times .studied:after{font-size:9px}
+.dots i{width:9px;height:9px}.ruby{gap:6px}.ruby small{font-size:14px}
+}
+@media(max-width:365px){.shell{padding:0 9px}.shortcuts button{padding:12px 6px;font-size:14px}.shortcuts small{font-size:11px}.dots{gap:2px}.dots i{width:8px;height:8px}}
+@media print{.nav,#subnav,.companion-bar,.atlas-actions{display:none}.spread{display:block}.focus-card{display:none}.sheet button,.times button{color:black!important;box-shadow:none!important}}
+.nav button{transition:transform .15s}
+.hero-scene .floating-symbol{display:none}
+@media(max-width:850px) and (min-height:640px){
+ .focus-card{position:sticky;top:5px;z-index:3;box-shadow:0 4px 12px #392d1515}
+ .catalog button{scroll-margin-top:290px}
+}
+@media(min-width:651px) and (max-width:850px){.hero-scene{height:220px;margin:0}.adventure-hero{grid-template-columns:1fr 1fr;min-height:0}}
