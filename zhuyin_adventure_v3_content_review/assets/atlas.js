@@ -109,6 +109,10 @@ function merge(a,b){
 const routes=[['chart','總表'],['tone','聲調'],['symbols','圖鑑'],['quiz','尋寶'],['write','書寫'],['blend','拼音'],['story','故事']]
 const sub=page=>routes.some(([p])=>p===page)?routes:['han','idioms'].includes(page)?[['han','認國字'],['idioms','學成語']]:[]
 const current={chart:0,han:0,idioms:0,math:11}
+if(typeof location!=='undefined'&&location.hash==='#han'){
+ const initial=new URLSearchParams(location.search).get('word')
+ current.han=Math.max(0,words.findIndex(r=>r[0]===initial))
+}
 const key=p=>p+'-'+data[p][current[p]].slice(0,p==='math'?2:1).join('')
 const nav=(p)=>sub(p).map(([v,t])=>'<button data-page="'+v+'" '+(p===v?'class="active" aria-current="page"':'')+'>'+t+'</button>').join('')
 function select(p){
@@ -153,21 +157,25 @@ function render(p,history){
   body='<div class="times"><span>×</span>'+nums.map(a=>'<span class="'+(x===a?'lit':'')+'">'+a+'</span>').join('')+nums.map(b=>'<span class="'+(y===b?'lit':'')+'">'+b+'</span>'+nums.map(a=>tile((a-1)*9+b-1,'<span aria-label="'+a+' 乘以 '+b+' 等於 '+a*b+'">'+a*b+'</span>',a===x||b===y?'lit':'')).join('')).join('')+'</div><p>上面看每排幾顆，左邊看有幾排。點答案就能數一數。</p>'
  }
  const controls=p==='chart'?'<div class="masks">'+['自由看','藏注音','藏圖片','完整拼讀'].map((t,i)=>'<button data-study="mode:'+i+'" aria-pressed="'+(mask===['show','symbol','photo','full'][i])+'">'+t+'</button>').join('')+'</div>':''
- return Lab.entry(p)+'<section class="atlas '+p+'">'+controls+'<div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card"><div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" aria-pressed="'+done(idx)+'">'+(done(idx)?'★ 已學過<br><small style="color:inherit;margin:0;font-size:12px">點此取消</small>':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status"></small></div><div class="catalog">'+body+'</div></div></section>'
+ return Lab.entry(p)+'<section class="atlas '+p+'">'+controls+'<div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card"><div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" aria-pressed="'+done(idx)+'">'+(done(idx)?'★ 已學過<br><small style="color:inherit;margin:0;font-size:12px">點此取消</small>':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status" class="spell-line"></small>'+(p==='han'||p==='idioms'?'<button class="sentence-voice" data-study="sentence">▶ '+(p==='han'?'聽造詞和例句':'聽解釋和例句')+'</button>':'')+'</div><div class="catalog">'+body+'</div></div></section>'
 }
 function act(p,b,paint,mark){
  if(!ids.includes(p))return
  const cmd=b.dataset.study
- window.speechSynthesis?.cancel()
- if(cmd==='say'){
+ if(cmd==='say'||cmd==='sentence'){
   const out=document.querySelector('.focus-card [role=status]')
-  const fail=()=>out.textContent='暫時無法朗讀，請大人示範。'
-  try{
-   const u=new SpeechSynthesisUtterance(detail(p)[1]);u.lang='zh-TW';u.rate=.77
-   u.voice=speechSynthesis.getVoices().find(v=>/^zh[-_]tw/i.test(v.lang))||null
-   u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()};speechSynthesis.speak(u)
-  }catch{fail()}
-  return
+  const [w,z]=data[p][current[p]]
+  let lines
+  if(cmd==='sentence'||p==='math')lines=[[detail(p)[1]]]
+  else if(p==='han')lines=[Spell.parts(w,z)]
+  else if(p==='idioms')lines=[...[...w].map((c,i)=>Spell.parts(c,z[i])),[w]]
+  else{
+   const [,name,letter,sound]=cues[w]
+   if(['symbol','photo'].includes(mask)&&!reveal)lines=[[detail(p)[1]]]
+   else if(mask==='full')lines=[...[...name].map((c,i)=>Spell.parts(c,full[name].split(' ')[i])),[name]]
+   else lines=[Spell.parts(letter,sound),[name]]
+  }
+  return Spell.play(b,out,lines)
  }
  if(cmd==='mark'&&p==='chart'){mark(key(p),b.getAttribute('aria-pressed')!=='true');paint();return}
  if(cmd==='reveal'){reveal=true;paint();return}
