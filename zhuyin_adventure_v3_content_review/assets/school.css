@@ -1,0 +1,51 @@
+.school{max-width:790px;margin:0 auto 30px;color:#24493f;line-height:1.55;scroll-margin-top:10px}
+.school button{border-radius:14px;background:#fff;border:1px solid #ccdace;box-shadow:0 3px 0 #dae3d8;color:inherit;min-height:46px;font-weight:700;padding:10px 14px;touch-action:manipulation;line-height:1.35}
+.school button:disabled{opacity:.43;box-shadow:none;transform:none}
+.school .green{background:#326e57;color:white;border-color:#295943;box-shadow:0 3px #234936}
+.school .gold{background:#ffe290;border-color:#e8bd5b;box-shadow:0 3px #ce9e42;color:#553b1d;font-size:19px;padding:12px 24px}
+.school .wide{width:min(100%,400px);display:block;margin:14px auto}
+.school h2,.school h3{margin:4px 0 12px;color:inherit;font-size:clamp(21px,4vw,28px)}
+.school small{display:block;font-size:14px;color:#486458;font-weight:500}
+.sc-title,.sc-actions,.sc-stats,.sc-options>div,.sc-switch,.sc-row,.sc-slots,.sc-picks,.sc-tones{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.sc-title{justify-content:space-between;font-size:18px;font-weight:750}
+.sc-title button{font-size:15px}
+.sc-switch,.sc-row{margin:14px 0}
+.sc-switch{justify-content:flex-start}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.sc-grid .sc-tile{display:flex;align-items:center;text-align:left;gap:16px;border-radius:24px;padding:20px 16px;box-shadow:0 4px #354c451a}
+.school-pic{display:block;width:104px;aspect-ratio:1;background:url(school.webp) no-repeat;background-size:200% 200%;mix-blend-mode:multiply;border-radius:13px}
+.pic0{background-position:0 0}.pic1{background-position:100% 0}.pic2{background-position:0 100%}.pic3{background-position:100% 100%}
+.school .bg0{background-color:#fff0dc;border-color:#efc795}.school .bg1{background-color:#e3f5ed;border-color:#bcddca}.school .bg2{background-color:#fff6cf;border-color:#e7d691}.school .bg3{background-color:#f4ebfb;border-color:#dfcbef}
+.sc-tile b{font-size:22px}.sc-tile small{margin:5px 0 14px}.sc-tile em{font-size:14px;font-style:normal}
+.sc-caption{color:#516e5f;font-size:15px}
+.sc-paper,.sc-stage,.sc-report{padding:20px;border-radius:22px;background:white;border:1px solid #d6dfce;margin:14px auto}
+.sc-paper .sc-row{margin-bottom:0;justify-content:flex-start}
+.sc-stage{text-align:center;padding:24px 18px}
+.sc-stage .school-pic{margin:auto}
+.sc-track{display:flex;gap:6px;margin:16px 0}.sc-track i{width:100%;height:8px;background:#dde4d8;border-radius:8px}.sc-track .filled{background:#33805a}
+.sc-slots,.sc-picks,.sc-tones,.sc-actions{margin:19px 0}
+.sc-slots span{font-size:32px;min-width:54px;background:#ffffffb0;border-bottom:3px solid #748d75;border-radius:9px}
+.sc-key{min-width:64px;font-size:30px}.sc-key small{font-size:13px}
+.sc-tones button{font-size:17px}
+.sc-adult{margin:12px 0;font-size:14px}
+.sc-adult summary,.school summary{cursor:pointer}
+.sc-frame{max-width:320px;display:grid;grid-template-columns:repeat(var(--cols),1fr);margin:22px auto 10px;gap:5px}
+.sc-frame span{background:white;aspect-ratio:1;border-radius:10px;border:1px solid #c6ad6a;display:grid;place-items:center;font-size:clamp(22px,6vw,32px);color:#d28700}
+.sc-equation{font-size:32px;font-weight:750}.sc-equation b{color:#ae521b}
+.sc-tale,.sc-feedback{font-size:19px}.sc-solution,.sc-quote{font-size:23px}
+.sc-options{margin:17px auto;max-width:530px}.sc-options>div{margin:11px 0;flex-wrap:nowrap}
+.sc-options button:last-child{flex:1;text-align:left;font-size:18px}
+.sc-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0}.sc-stats>div{background:#f0f5e9;border-radius:14px;padding:12px}.sc-stats b{display:block;font-size:18px}
+.sc-report details{margin-top:16px}.sc-report details p{padding:10px 0;border-bottom:1px solid #e5eadf}
+#sc-voice{color:#944519}
+@media(max-width:700px){
+.sc-grid{gap:11px}.sc-grid .sc-tile{flex-direction:column;text-align:center;padding:12px 5px;gap:5px}
+.school-pic{width:82px}.sc-tile b{font-size:20px}.sc-tile small{margin:3px 0 9px}
+.sc-stage{padding:15px 9px}.sc-row,.sc-picks,.sc-tones,.sc-slots,.sc-actions{gap:7px}
+.sc-picks .sc-key{min-width:0;flex:1;padding:9px 1px;font-size:26px}
+.sc-tones button{padding:10px 2px;font-size:15px;flex:1}
+.sc-stats{grid-template-columns:repeat(2,1fr)}.sc-paper,.sc-report{padding:14px}
+.sc-row button{padding:9px;font-size:14px}.sc-title button{padding:9px}
+.sc-options button{padding:10px}.sc-options button:last-child{font-size:16px}
+.sc-slots span{min-width:45px}.sc-slots small{font-size:14px}
+}
