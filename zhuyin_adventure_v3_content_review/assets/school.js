@@ -132,7 +132,7 @@ function play(){
 function finish(){
  const retry=outcomes.filter(r=>r.ok===false||r.help)
  return `<div class="sc-stage bg${k}">${icon(k)}<h2>任務完成！</h2><p>${k===3?'聊了 '+outcomes.length+' 個小故事。挑一句話和家人演演看吧！':'共 '+outcomes.length+' 題，第一次自己答對 '+outcomes.filter(r=>r.ok&&!r.help).length+' 題。'}</p>
- ${retry.length?B('再練這 '+retry.length+' 題','retry','wide'):''}${B('再玩一回','start:'+k,'green wide')}${B('回小一準備','home','wide')}</div>`
+ ${Daily.back()}${retry.length?B('再練這 '+retry.length+' 題','retry','wide'):''}${B('再玩一回','start:'+k,'green wide')}${B('回小一準備','home','wide')}</div>`
 }
 function render(){return '<section class="school">'+({home,preview,play,finish}[view]())+'<p id="sc-voice" role="status"></p></section>'}
 function record(choice,ok){
@@ -170,5 +170,8 @@ function act(cmd){
  if(view==='play'&&['start','begin','next','retry'].includes(a))speak(now().voice)
  if(a==='choose')speak(now().note+'。你可以這樣說。'+now().phrase)
 }
-return {clean,report,render,act,stop,init:hooks=>{api=hooks},reset:()=>{view='home';stop()}}
+function assigned(list){
+ deck=list;k=list[0].k;lv=list[0].lv;act('begin')
+}
+return {byId:id=>lookup.get(id),pool:(n,l)=>items.filter(q=>q.k===n&&q.lv===l),assigned,clean,report,render,act,stop,init:hooks=>{api=hooks},reset:()=>{view='home';stop()}}
 })()
