@@ -1,7 +1,8 @@
 // Symbol clips from 2017 © 教育部，國語注音符號手冊-開放部件。
 // https://language.moe.gov.tw/001/Upload/files/site_content/M0001/juyin/bopomofo_materials_20170213.zip
-// CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — trimmed silence, normalized and encoded to mono MP3.
+// CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — trimmed silence, normalized and time-stretched to 0.9× without lowering pitch, encoded to mono MP3.
 window.Spell=(()=>{
+ const speed=.9 // relative to the original reading pace
  const tones={'':'一聲','ˊ':'二聲','ˇ':'三聲','ˋ':'四聲','˙':'輕聲'}
  const decoded=new Map()
  let context,pack,active
@@ -10,7 +11,7 @@ window.Spell=(()=>{
   return [word,...reading.replace(/[ˊˇˋ˙]/g,''),tone,word]
  }
  function load(){
-  return pack??=fetch('assets/symbol-audio.json?v=1').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{pack=null;throw e})
+  return pack??=fetch('assets/symbol-audio.json?v=slow90').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{pack=null;throw e})
  }
  async function clip(char){
   if(!decoded.has(char)){
@@ -32,7 +33,7 @@ window.Spell=(()=>{
  function speak(text,run){
   return new Promise((resolve,reject)=>{
    const u=new SpeechSynthesisUtterance(text)
-   u.lang='zh-TW';u.rate=.8
+   u.lang='zh-TW';u.rate=.8*speed
    u.voice=speechSynthesis.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang))||null
    u.onend=resolve;u.onerror=reject
    run.voice=u
@@ -68,7 +69,7 @@ window.Spell=(()=>{
       run.source=null
      }else await speak(text,run)
      chips[i].className=''
-     await new Promise(resolve=>setTimeout(resolve,110))
+     await new Promise(resolve=>setTimeout(resolve,110/speed))
     }
    }
    if(active===run){active=null;button.textContent=run.caption}
