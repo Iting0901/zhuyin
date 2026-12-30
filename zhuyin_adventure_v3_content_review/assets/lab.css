@@ -86,3 +86,5 @@
 .lab .action-grid .action-voice{border-top:1px solid #d0dfcb;background:#fffefa;font-size:19px}
 .lab .lab-options.phonemes{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lab .lab-options.phonemes button{font-size:clamp(36px,10vw,60px);min-height:100px;padding:0}
+
+.lab .lab-options.phonemes.find{grid-template-columns:repeat(2,minmax(0,1fr))}

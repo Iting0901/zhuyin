@@ -109,13 +109,12 @@ function actionPlay(q,answer,next){
 }
 function questionAudio(q){
  if(q.unit==='class')return q.voice+'。聽完，照順序點圖片，最後按勾勾。'
- if(q.unit==='mix')return '聽聽看。'+q.voice+'。選出你聽到的注音。'
- if(q.unit==='find')return '請找出，'+q.voice
+ if(q.example)return q.voice
  return q.voice
 }
 function soundResult(q,next){
- const [s,name,z,j]=Atlas.data.chart.find(r=>r[0]===q.a)
- return '<article class="lab-question"><h2>'+(feedback.ok?'✓ 聽對了！':'跟我念一次')+'</h2>'+Atlas.picture(s)+'<h2>'+name+'　'+z.replace(s,'<mark>'+s+'</mark>')+'</h2>'+B('🔊 聽拼音','spellback')+'<div class="spell-output"></div>'+B(next,'next','main')+'</article>'
+ const s=q.a,{name,z,icon}=q.example
+ return '<article class="lab-question"><h2>'+(feedback.ok?'✓ 聽對了！':'跟我念一次')+'</h2><span style="font-size:64px">'+icon+'</span><h2>'+name+'　'+z.replace(s,'<mark>'+s+'</mark>')+'</h2>'+B('🔊 聽拼音','spellback')+'<div class="spell-output"></div>'+B(next,'next','main')+'</article>'
 }
 
 function play(){
@@ -130,13 +129,13 @@ function play(){
  const choices=picks.map((i,j)=>{
   const selected=order.includes(i)
   const dis=q.parts&&(selected||q.match&&i%2!==order.length%2)
-  const caption=q.pic?Atlas.picture(q.opts[i]):illustrated?icon(q.opts[i]):q.opts[i]
-  return '<div>'+B((selected?'<small>'+(order.indexOf(i)+1)+' </small>':'')+caption,'pick:'+i,dis?'dim':'')+(!q.pic&&!q.oral&&(illustrated||['help','read','meaning','class','phrase'].includes(q.unit))?B('🔊','option:'+i,'mini'):'')+'</div>'
+  const caption=illustrated?icon(q.opts[i]):q.opts[i]
+  return '<div>'+B((selected?'<small>'+(order.indexOf(i)+1)+' </small>':'')+caption,'pick:'+i,dis?'dim':'')+(!q.oral&&(illustrated||['help','read','meaning','class','phrase','sentence','measure','opposite'].includes(q.unit))?B('🔊','option:'+i,'mini'):'')+'</div>'
  }).join('')
  return prompt+B(q.oral?'聽示範':'▶ 再聽一次','listen')+(q.hidden?'<details><summary>家長代念</summary>'+q.voice+'</details>':'')+
  (q.oral?ReadBack.panel()+'<p>請家長聽完評量</p>':'')+
  (q.match?links+(answer.length%2?'<p>「'+answer.at(-1)+'」連到哪一個？</p>':''):q.parts?'<p class="line">'+(answer.length?answer.join(' → '):'依序點選')+'</p>':'')+
- '<div class="lab-options '+(q.match?'match':q.unit==='mix'?'phonemes':'')+'">'+choices+'</div>'+
+ '<div class="lab-options '+(q.match?'match':q.example?'phonemes '+q.unit:'')+'">'+choices+'</div>'+
  (q.parts?B('退一步','undo')+(answer.length===q.parts.length?B('確認','submit','main'):''):'')+(help?'<p>'+q.tip+'</p>':q.oral?'':B('提示','hint'))+'<div role="status" id="lab-msg"></div></article>'
 }
 function finish(){
@@ -146,7 +145,7 @@ function finish(){
 const tests=[
  ['chart','注音總表','試「藏注音」和「藏圖片」，點「看答案」後才顯示。切到完整拼讀，每個國字下方都要有注音。'],
  ['chart','收藏與取消','挑一個還沒標記的符號，按「學過了」再重新整理。星星應保留，再按一次即可取消。'],
- ['learn','聽音找圖','聽完名字點圖片，確認朗讀清楚、圖能顯示，檢查正確答案和圖相符。'],
+ ['learn','聽音選注音','先聽生活詞，確認選項只有注音，答完才出現圖和拼讀。'],
  ['sounds','聲調與錄音','選第五階，允許麥克風後錄音，停止時可回放。換題後上一段錄音會消失。'],
  ['language','國語與閱讀','排句子時按「退一步」能改順序。短文可以重聽，答題後看到答案。'],
  ['numbers','數學八關','試「時間和買東西」和「乘法看一看」。時鐘與題目要清楚，圓點要能數出答案。'],
@@ -201,8 +200,8 @@ function assess(choice){
  feedback=r;results.push(r);api.save(r);show('play')
  if(q.unit==='class')speak((correct?'順序對了！':'跟我再做一次。')+q.voice)
  if(['mix','find'].includes(q.unit)){
-  const [,name,,j]=Atlas.data.chart.find(r=>r[0]===q.a)
-  speak((correct?'答對了。':'跟我念一次。')+name+'的'+name[j])
+  const {name,letter}=q.example
+  speak((correct?'答對了。':'跟我念一次。')+name+'的'+letter)
  }
 }
 function route(name){
@@ -233,19 +232,19 @@ function act(cmd){
  if(a==='next'&&feedback){if(++index===list.length)return show('finish');reset();show('play');if(!now().oral)speak(questionAudio(now()));return}
  const q=now()
  if(a==='spellback'&&feedback){
-  const [,name,z,j]=Atlas.data.chart.find(r=>r[0]===q.a)
+  const {letter,z}=q.example
   const btn=document.querySelector('[data-lab="spellback"]')
-  return Spell.play(btn,btn.nextElementSibling,[Spell.parts(name[j],z)])
+  return Spell.play(btn,btn.nextElementSibling,[Spell.parts(letter,z)])
  }
  if(!q||feedback)return
  if(a==='hint'&&q.unit==='class'){
   help=true
   return speak(q.parts.map((t,j)=>['第一步','第二步','第三步'][j]+'，'+t).join('。'))
  }
- if(a==='hint'&&q.unit==='mix'){
+ if(a==='hint'&&q.example){
   help=true;show('play',false)
-  const [,name,,j]=Atlas.data.chart.find(r=>r[0]===q.a)
-  return speak(name+'的'+name[j])
+  const {name,letter}=q.example
+  return speak(name+'的'+letter+'。慢慢念。'+letter)
  }
  if(a==='listen'){if(q.oral){help=true;if(document.getElementById('read-record')?.textContent.includes('停止'))ReadBack.toggle();document.getElementById('read-audio')?.pause()}return speak(questionAudio(q))}
  if(a==='option')return speak(q.opts[i])

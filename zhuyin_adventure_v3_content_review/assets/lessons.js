@@ -15,13 +15,19 @@ function q(prompt,answer,others=[],tip='',extra={}){
 const dots=n=>'●'.repeat(n)
 const num=(s,n,h='',extra={})=>q(s,n,[n===0?2:n-1,n+1],h,extra)
 const rows=str=>str.split('|').map(r=>r.split(' '))
-const cards=Atlas.data.chart
-for(const [id,title,tip] of [['find','暖身 · 聽名字找圖','聽名字，找出對應圖片。'],['mix','聽音選注音','先聽單字，選注音，答完再看圖片。']]){
+// Keep the original symbol order for saved question IDs. Exercises use everyday words.
+const examples=rows('ㄅ 杯子 ㄅㄟ 🥛 冰塊 ㄅㄧㄥ 🧊|ㄆ 蘋果 ㄆㄧㄥˊ 🍎 泡泡 ㄆㄠˋ 🫧|ㄇ 帽子 ㄇㄠˋ 🧢 米飯 ㄇㄧˇ 🍚|ㄈ 飛機 ㄈㄟ ✈️ 風車 ㄈㄥ 🌬️|ㄉ 蛋糕 ㄉㄢˋ 🍰 袋鼠 ㄉㄞˋ 🦘|ㄊ 兔子 ㄊㄨˋ 🐇 糖果 ㄊㄤˊ 🍬|ㄋ 牛奶 ㄋㄧㄡˊ 🥛 鳥巢 ㄋㄧㄠˇ 🪺|ㄌ 蘿蔔 ㄌㄨㄛˊ 🥕 老虎 ㄌㄠˇ 🐯|ㄍ 狗狗 ㄍㄡˇ 🐶 公車 ㄍㄨㄥ 🚌|ㄎ 開門 ㄎㄞ 🚪 烤肉 ㄎㄠˇ 🍖|ㄏ 花朵 ㄏㄨㄚ 🌸 蝴蝶 ㄏㄨˊ 🦋|ㄐ 雞蛋 ㄐㄧ 🥚 機器人 ㄐㄧ 🤖|ㄑ 氣球 ㄑㄧˋ 🎈 鉛筆 ㄑㄧㄢ ✏️|ㄒ 西瓜 ㄒㄧ 🍉 香蕉 ㄒㄧㄤ 🍌|ㄓ 豬頭 ㄓㄨ 🐷 蜘蛛 ㄓ 🕷️|ㄔ 車子 ㄔㄜ 🚗 吃飯 ㄔ 🍚|ㄕ 書包 ㄕㄨ 🎒 獅子 ㄕ 🦁|ㄖ 日出 ㄖˋ 🌅 熱狗 ㄖㄜˋ 🌭|ㄗ 早安 ㄗㄠˇ 🌞 嘴巴 ㄗㄨㄟˇ 👄|ㄘ 草地 ㄘㄠˇ 🌱 草莓 ㄘㄠˇ 🍓|ㄙ 森林 ㄙㄣ 🌲 雨傘 ㄙㄢˇ ☂️|ㄧ 衣服 ㄧ 👕 醫生 ㄧ 🧑‍⚕️|ㄨ 烏龜 ㄨ 🐢 屋子 ㄨ 🏠|ㄩ 魚缸 ㄩˊ 🐟 雨天 ㄩˇ 🌧️|ㄚ 鴨子 ㄧㄚ 🦆 花朵 ㄏㄨㄚ 🌸|ㄛ 蘿蔔 ㄌㄨㄛˊ 🥕 波浪 ㄅㄛ 🌊|ㄜ 河水 ㄏㄜˊ 🏞️ 車子 ㄔㄜ 🚙|ㄝ 蝴蝶 ㄉㄧㄝˊ 🦋 鞋子 ㄒㄧㄝˊ 👟|ㄞ 白雲 ㄅㄞˊ ☁️ 海水 ㄏㄞˇ 🌊|ㄟ 杯子 ㄅㄟ 🥛 飛機 ㄈㄟ ✈️|ㄠ 貓咪 ㄇㄠ 🐱 包子 ㄅㄠ 🥟|ㄡ 狗狗 ㄍㄡˇ 🐶 手掌 ㄕㄡˇ ✋|ㄢ 山頂 ㄕㄢ ⛰️ 蛋糕 ㄉㄢˋ 🍰|ㄣ 門口 ㄇㄣˊ 🚪 盆栽 ㄆㄣˊ 🪴|ㄤ 糖果 ㄊㄤˊ 🍬 房子 ㄈㄤˊ 🏠|ㄥ 風箏 ㄈㄥ 🪁 燈泡 ㄉㄥ 💡|ㄦ 耳朵 ㄦˇ 👂 兒童 ㄦˊ 🧒')
+for(const [id,title,tip] of [['find','聽音二選一','聽生活詞，選注音。答完才看圖。'],['mix','聽音三選一','換個詞，再找出相近的音。']]){
  topic(0,id,title,tip)
- const confusable=['ㄅㄆㄇ','ㄈㄏㄌ','ㄉㄊㄋ','ㄋㄌㄖ','ㄍㄎㄏ','ㄐㄑㄒ','ㄓㄗㄐ','ㄔㄘㄑ','ㄕㄙㄒ','ㄧㄨㄩ','ㄚㄛㄜ','ㄝㄟㄜ','ㄞㄟㄝ','ㄠㄡㄛ','ㄢㄤㄣ','ㄣㄥㄤ','ㄦㄜㄖ']
- cards.forEach(([s,name,z,j],i)=>{
-  const other=id==='find'?[cards[(i+3)%37][0],cards[(i+14)%37][0]]:[...(confusable.find(g=>g.includes(s)))].filter(c=>c!==s)
-  q(id==='find'?'聽名字，點圖片':'聽聽看，哪個符號在這個音裡？',s,other,name+'的「'+name[j]+'」讀作 '+z,{voice:id==='find'?name:name[j]+'。'+name[j],label:name+'　'+s+'　'+z,pic:id==='find',hidden:true})
+ const groups=['ㄅㄆㄇ','ㄈㄏㄌ','ㄉㄊㄋ','ㄋㄌㄖ','ㄍㄎㄏ','ㄐㄑㄒ','ㄓㄗㄐ','ㄔㄘㄑ','ㄕㄙㄒ','ㄧㄨㄩ','ㄚㄛㄜ','ㄝㄟㄜ','ㄞㄟㄝ','ㄠㄡㄛ','ㄢㄤㄣ','ㄣㄥㄤ','ㄦㄜㄖ']
+ Atlas.data.chart.forEach(([s],i)=>{
+  const row=examples.find(r=>r[0]===s)
+  const [name,z,icon]=row.slice(id==='find'?1:4)
+  const letter=['雨傘','蝴蝶'].includes(name)&&['ㄙ','ㄝ'].includes(s)?name[1]:name[0]
+  const other=[...groups.find(g=>g.includes(s))].filter(c=>c!==s).slice(0,id==='find'?1:2)
+  const word=name+'的'+letter
+  const voice=word+'。'+letter+'。'+(i<21?'開頭是哪個音？':i<24||s==='ㄦ'?'是哪個注音？':'最後是哪個音？')
+  q('聽一聽，選注音',s,other,word+'，'+z,{voice,label:word+'　'+z+'　'+s,hidden:true,example:{name,z,letter,icon}})
  })
 }
 topic(1,'shape','看圖認字','先看圖形，再想想它像哪個字。')
