@@ -16,12 +16,12 @@ const dots=n=>'●'.repeat(n)
 const num=(s,n,h='',extra={})=>q(s,n,[n===0?2:n-1,n+1],h,extra)
 const rows=str=>str.split('|').map(r=>r.split(' '))
 const cards=Atlas.data.chart
-for(const [id,title,tip] of [['find','聽音找圖','聽名字，找出對應圖片。'],['mix','相似音辨認','聽例字，注意開頭或結尾。']]){
+for(const [id,title,tip] of [['find','暖身 · 聽名字找圖','聽名字，找出對應圖片。'],['mix','聽音選注音','先聽單字，選注音，答完再看圖片。']]){
  topic(0,id,title,tip)
  const confusable=['ㄅㄆㄇ','ㄈㄏㄌ','ㄉㄊㄋ','ㄋㄌㄖ','ㄍㄎㄏ','ㄐㄑㄒ','ㄓㄗㄐ','ㄔㄘㄑ','ㄕㄙㄒ','ㄧㄨㄩ','ㄚㄛㄜ','ㄝㄟㄜ','ㄞㄟㄝ','ㄠㄡㄛ','ㄢㄤㄣ','ㄣㄥㄤ','ㄦㄜㄖ']
  cards.forEach(([s,name,z,j],i)=>{
   const other=id==='find'?[cards[(i+3)%37][0],cards[(i+14)%37][0]]:[...(confusable.find(g=>g.includes(s)))].filter(c=>c!==s)
-  q(id==='find'?'聽名字，點圖片':'聽聽看，哪個符號在這個音裡？',s,other,name+'的「'+name[j]+'」讀作 '+z,{voice:id==='find'?name:name[j]+'。'+name+'的'+name[j],label:name+'　'+s+'　'+z,pic:id==='find',hidden:true})
+  q(id==='find'?'聽名字，點圖片':'聽聽看，哪個符號在這個音裡？',s,other,name+'的「'+name[j]+'」讀作 '+z,{voice:id==='find'?name:name[j]+'。'+name[j],label:name+'　'+s+'　'+z,pic:id==='find',hidden:true})
  })
 }
 topic(1,'shape','看圖認字','先看圖形，再想想它像哪個字。')
@@ -76,7 +76,8 @@ for(const [s,a,b,c] of rows('●▲●▲●？ ▲ ● ■|■●■●■？ �
 topic(2,'times','乘法看一看','每排的數量乘以排數。')
 for(let i=1;i<=9;i++)for(let j=1;j<=9;j++)num('每排 '+i+' 顆，有 '+j+' 排，一共幾顆？',i*j,i+' × '+j+' ＝ '+i*j,{art:Array(j).fill(dots(i)).join('<br>')})
 topic(3,'class','上課與整理書包','聽清楚指令，依序點選。')
-for(const [s,...a] of rows('先收鉛筆，再收課本。 鉛筆 課本|明天有美術和體育課，先放色筆再放球鞋。 色筆 球鞋|先洗手，再吃飯，最後收餐盒。 洗手 吃飯 收餐盒|先拿本子，再拿鉛筆，最後打開書。 本子 鉛筆 打開書|先舉手，等老師點名，再回答。 舉手 等點名 回答|先收玩具，排隊，再去操場。 收玩具 排隊 去操場'))q(s,a,['睡覺'],'跟著順序做，想不起來可以重聽。',{hidden:true})
+for(const [s,...a] of rows('先收鉛筆，再收課本。 鉛筆 課本|明天有美術和體育課，先放色筆再放球鞋。 色筆 球鞋|先洗手，再吃飯，最後收餐盒。 洗手 吃飯 收餐盒|先拿本子，再拿鉛筆，最後打開書。 本子 鉛筆 打開書|先舉手，等老師點名，再回答。 舉手 等點名 回答|先收玩具，排隊，再去操場。 收玩具 排隊 去操場'))q(s,a,[['色筆','本子','睡覺','球鞋','洗手','睡覺'][unit.questions.length]],'跟著順序做，想不起來可以重聽。',{hidden:true})
+for(const [s,a,b,c] of rows('先排隊，再去操場。 排隊 去操場 收玩具|先洗手，再吃飯。 洗手 吃飯 睡覺|先收玩具，再洗手。 收玩具 洗手 排隊|先拿課本，再打開書。 課本 打開書 色筆'))q(s,[a,b],[c],'先做什麼？再做什麼？',{hidden:true})
 topic(3,'exam','圈選、打勾、連線','先聽題目要你做什麼。')
 for(const [s,a,b,c] of rows('圈出最大的數。 9 4 6|圈出動物。 貓 書 門|圈出水果。 香蕉 足球 鉛筆|在上課需要的物品旁打勾。 課本 枕頭 鍋子|在會飛的動物旁打勾。 鳥 牛 馬|在正確的算式旁打勾。 2＋3＝5 2＋3＝6 2＋3＝4'))q(s,a,[b,c],'先看清楚，再作答。',{stamp:s.startsWith('圈')?'◯':'✓'})
 for(const parts of rows('日 太陽 月 月亮|鉛筆 寫字 橡皮擦 擦字|小鳥 飛 魚 游泳|白雲 天空 小船 水面|紅燈 停 綠燈 行|帽子 頭 鞋子 腳'))q('依序點左邊的詞和右邊的配對。',parts,[],'配成兩組。',{match:true})

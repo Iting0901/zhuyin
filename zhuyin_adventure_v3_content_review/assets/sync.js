@@ -156,13 +156,114 @@ const random=n=>crypto.getRandomValues(new Uint8Array(n))
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)
 let linked='',candidate='',busy=false,again=false,timer=0,lastRev=null,cache=null
 try{linked=localStorage.getItem(pairKey)||''}catch{}
-const linkOf=code=>location.origin+location.pathname+'?v=pair2#pair='+code
+// The server holds only an encrypted link to the existing family record.
+// Neither the account ID nor the password is included in a sync request.
+const accountKey='zh-family-login-v1'
+let account='',logging=false,pendingLogin=null,creating=false
+try{if(linked)account=localStorage.getItem(accountKey)||''}catch{}
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const accountLabel=id=>id.match(/.{1,4}/g)?.join('-')||''
+const familyNote=t=>{$('family-msg').textContent=t}
+function familyUI(view='start'){
+ $('family').hidden=!!candidate
+ for(const name of ['start','form','review','active'])$('family-'+name).hidden=(linked&&account?'active':view)!==name
+ $('family-number').value=accountLabel(account)
+ $('family-msg').textContent=''
+ $('family-form').reset()
+ $('family-pass').value='';$('family-pass2').value=''
+ $('family-id').value=''
+ if(view!=='review')pendingLogin=null
+}
+function form(create){
+ if(logging)return
+ creating=create;familyUI('form')
+ $('family-id').readOnly=create
+ if(create)$('family-id').value=accountLabel(Array.from(random(16),x=>alphabet[x%32]).join(''))
+ $('family-pass').autocomplete=create?'new-password':'current-password'
+ $('family-pass2').required=create
+ $('family-again').hidden=!create
+ $('family-hint').textContent=create?'帳號已產生。請儲存帳號，設定至少 12 個字元的專用密碼。無法用信箱重設。建立後會記住登入，沿用本機與已配對的進度。':'帳號中的橫線可以省略。下一步會先顯示雲端紀錄。'
+ $('family-submit').textContent=create?'建立並記住登入':'查看雲端紀錄'
+ $(create?'family-pass':'family-id').focus()
+}
+async function credentials(id,password){
+ const base=await crypto.subtle.importKey('raw',encode(password),'PBKDF2',false,['deriveBits'])
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encode('zh-family-v1/'+id),iterations:600000},base,512))
+ return [b64(bits.slice(0,32)),b64(bits.slice(32))]
+}
+function remember(id){
+ localStorage.setItem(accountKey,id);account=id;familyUI()
+ status('已同步');familyNote('✓ 登入成功，已記住這台裝置。')
+}
+async function transact(task){
+ if(logging||busy)return familyNote('同步中，請稍後再試。')
+ logging=true
+ for(const b of $('sync-panel').querySelectorAll('button'))b.disabled=true
+ familyNote('正在連線，請稍候…')
+ try{await task()}catch(e){
+  familyNote(e.name==='QuotaExceededError'?'儲存空間不足，請先備份進度。':'未能連線或完成登入，請檢查網路後再試。')
+ }finally{
+  logging=false
+  for(const b of $('sync-panel').querySelectorAll('button'))b.disabled=false
+  if(again&&linked){again=false;schedule(100)}
+ }
+}
+$('family-new').onclick=()=>form(true)
+$('family-in').onclick=()=>form(false)
+$('family-no').onclick=$('family-cancel').onclick=()=>familyUI()
+$('family-form').onsubmit=e=>{
+ e.preventDefault()
+ const id=$('family-id').value.toUpperCase().replace(/[-\s]/g,''),password=$('family-pass').value
+ if(!/^[A-HJ-NP-Z2-9]{16}$/.test(id))return familyNote('請確認家庭帳號的 16 個英數字。')
+ if(creating&&(password.trim().length<12||password!==$('family-pass2').value))return familyNote('密碼至少 12 個字元，兩次輸入要一致。')
+ transact(async()=>{
+  const [token,secret]=await credentials(id,password)
+  if(creating){
+   if(!linked){
+    candidate=b64(random(32))+'.'+b64(random(32))
+    await run(candidate,true,true)
+    if(!linked){familyUI();return familyNote('未建立帳號，請檢查同步狀態再試。')}
+   }else if(!await run('',false,true))return familyNote('請等原進度同步完成再試。')
+   const data=await seal({pair:linked},secret)
+   const saved=await request({action:'write',token,data,rev:null})
+   if(!saved.rev)return familyNote('這組帳號已存在。請取消後重新建立。')
+   remember(id)
+  }else{
+   const from=await request({action:'read',token,since:null})
+   if(!from.rev)return familyNote('帳號或密碼不符，請重新確認。')
+   const code=await unseal(from.data,secret,true)
+   if(!valid(code))throw Error('invalid')
+   if(linked&&linked!==code)return familyNote('本機已配對到另一份進度。為避免混合，請改用原先的帳號。')
+   const remote=await request({action:'read',token:code.split('.')[0],since:null})
+   if(!remote.rev)throw Error('missing')
+   const progress=await unseal(remote.data,code.split('.')[1])
+   pendingLogin={code,id}
+   familyUI('review');$('family-remote').textContent=count(progress)
+  }
+ })
+}
+$('family-yes').onclick=()=>transact(async()=>{
+ if(!pendingLogin)return
+ const {code,id}=pendingLogin
+ candidate=code
+ if(await run(code,false,true))remember(id)
+ else{candidate='';controls();familyNote('未完成同步，請重新登入。')}
+})
+$('family-copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(accountLabel(account));familyNote('已複製帳號，請妥善保存。')}
+ catch{$('family-number').select();familyNote('請長按複製帳號。')}
+}
+$('family-out').onclick=()=>$('cloud-off').click()
+$('sync-panel').addEventListener('cancel',e=>{if(logging)e.preventDefault()})
+
+const linkOf=code=>location.origin+location.pathname+'?v=family1#pair='+code
 function valid(code){return /^[\w-]{43}\.[\w-]{43}$/.test(code)}
 function status(msg){
  $('cloud-status').textContent=msg
- $('sync-open').textContent=linked?'⇄ '+msg:'⇄ 跨裝置進度'
+ $('sync-open').textContent=linked?(account?'已登入 · ':'⇄ ')+msg:'登入／同步'
 }
 function controls(){
+ familyUI()
  $('unpaired').hidden=!!linked||!!candidate
  $('linked').hidden=!linked||!!candidate
  $('pair-review').hidden=!candidate
@@ -194,12 +295,13 @@ async function seal(data,secret){
  const payload=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encode(JSON.stringify(data)))
  return 'v1.'+b64(iv)+'.'+b64(new Uint8Array(payload))
 }
-async function unseal(data,secret){
+async function unseal(data,secret,accountLink=false){
  try{
  const [v,iv,body]=data.split('.')
  if(v!=='v1')throw Error()
  const key=await crypto.subtle.importKey('raw',bytes(secret),'AES-GCM',false,['decrypt'])
- return clean(JSON.parse(decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv)},key,bytes(body)))))
+ const value=JSON.parse(decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv)},key,bytes(body))))
+  return accountLink?value.pair:clean(value)
  }catch{throw Error('bad-key')}
 }
 function schedule(ms=500){
@@ -207,7 +309,8 @@ function schedule(ms=500){
  clearTimeout(timer)
  timer=setTimeout(()=>run(),ms)
 }
-async function run(initial='',create=false){
+async function run(initial='',create=false,login=false){
+ if(logging&&!login){again=true;return}
  const code=initial||linked
  if(!valid(code))return
  if(busy){again=true;return}
@@ -244,13 +347,13 @@ async function run(initial='',create=false){
   if(initial){
    localStorage.setItem(pairKey,code)
    linked=code;candidate='';controls();report('✓ 已配對，之後開啟這個網站就會自動同步。')
-   if(create)reveal()
+   if(create&&!login)reveal()
   }
   cache=merged;lastRev=rev
   if(stable(final)!==stable(merged))again=true
   $('local-summary').textContent=count(final)
   status('已同步 '+new Date().toTimeString().slice(0,5))
-  return
+  return true
  }
  throw Error('remote')
  }catch(e){
@@ -283,7 +386,7 @@ $('cloud-cancel').onclick=()=>{candidate='';controls();report('已取消。')}
 $('cloud-now').onclick=()=>run()
 $('cloud-off').onclick=()=>{
  if(!confirm('要停止這台裝置的同步嗎？本機和其他裝置的紀錄會保留，原配對連結仍可使用。'))return
- localStorage.removeItem(pairKey);linked='';candidate='';cache=null;lastRev=null
+ localStorage.removeItem(accountKey);account='';localStorage.removeItem(pairKey);linked='';candidate='';cache=null;lastRev=null
  controls();status('尚未配對');report('已停止這台裝置的同步。')
 }
 $('sync-panel').addEventListener('close',()=>{
@@ -292,7 +395,7 @@ $('sync-panel').addEventListener('close',()=>{
  controls()
 })
 window.addEventListener('progress-saved',()=>{if(linked){status('準備同步');schedule()}})
-window.addEventListener('storage',e=>{if(e.key===pairKey&&linked!==e.newValue)location.reload()})
+window.addEventListener('storage',e=>{if(e.key===accountKey||e.key===pairKey&&linked!==e.newValue)location.reload()})
 window.addEventListener('online',()=>schedule(0))
 window.addEventListener('pageshow',()=>schedule(100))
 document.addEventListener('visibilitychange',()=>{if(linked){if(document.hidden)run();else schedule(0)}})
@@ -306,7 +409,7 @@ function handlePair(){
  openPanel();acceptCode(code)
  return true
 }
-window.addEventListener('hashchange',handlePair)
-if(!handlePair())schedule(100)
+window.addEventListener('hashchange',()=>location.hash==='#login'?openPanel():handlePair())
+if(!handlePair()){schedule(100);if(location.hash==='#login')openPanel()}
 
 })()

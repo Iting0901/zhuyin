@@ -72,6 +72,11 @@ function plan(){
 }
 function make(u){
  const previous=records(u),score=q=>{const r=previous.find(v=>v.q===q.id);return !r?u.area===0?1+pref(q.a,state().records?.[q.a]?.read||0)/4:1:r.ok&&!r.help?2:0}
+ if(u.id==='class'){
+  const short=q=>q.parts.length===2
+  const ready=new Set(previous.filter(r=>r.ok&&!r.help&&u.questions.some(q=>short(q)&&q.id===r.q)).map(r=>r.q)).size>=2
+  return mix(u.questions).sort((a,b)=>(ready?1:-1)*(Number(short(a))-Number(short(b)))||score(a)-score(b)).slice(0,size)
+ }
  return mix(u.questions).sort((a,b)=>score(a)-score(b)).slice(0,size)
 }
 function preview(){
@@ -86,8 +91,38 @@ function reset(){
   if(q.parts&&picks.every((v,i)=>v===i))picks.reverse()
  }
 }
+const icons={
+ 鉛筆:'✏️',課本:'📚',色筆:'🖍️',球鞋:'👟',洗手:'🧼👐',吃飯:'🍚🥢',收餐盒:'🍱',本子:'📓',打開書:'📖',舉手:'🙋',等點名:'🧑‍🏫📋',回答:'🙋💬',收玩具:'🧸📦',排隊:'🧍🧍🧍',去操場:'🏃⚽',睡覺:'😴',
+ 貓:'🐱',書:'📕',門:'🚪',香蕉:'🍌',足球:'⚽',枕頭:'🛏️',鍋子:'🍲',鳥:'🐦',牛:'🐮',馬:'🐴'
+}
+const icon=t=>'<span class="action-icon" role="img" aria-label="'+t+'">'+icons[t]+'</span>'
+const frames=(q,arr)=>'<div class="steps">'+q.parts.map((t,j)=>'<span class="'+(arr[j]?'filled':'')+'">'+(arr[j]?icon(arr[j]):j+1)+'</span>').join('<i>➜</i>')+'</div>'
+function actionPlay(q,answer,next){
+ const full=answer.length===q.parts.length
+ const head='<div class="lab-head"><b>聽指令　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:3')+'</div><article class="lab-question actions">'
+ if(feedback)return head+'<h2>'+(feedback.ok?'✓ 順序對了！':'一起再做一次')+'</h2>'+(!feedback.ok?'你排的'+frames(q,answer)+'跟著老師排':'')+frames(q,q.parts)+B('🔊 聽順序','hear:'+index)+B(next,'next','main')+'</article>'
+ return head+B('🔊 再聽一次','listen','main')+B('🐢 分步聽','hint')+
+ frames(q,answer)+'<div class="action-grid">'+picks.map(i=>{
+ const t=q.opts[i],n=order.indexOf(i)
+ return '<div><button class="action-pick" data-lab="pick:'+i+'" '+(n>=0||full?'disabled':'')+'>'+icon(t)+(n>=0?'<b>✓ '+(n+1)+'</b>':'')+'</button><button class="action-voice" aria-label="聽'+t+'" data-lab="option:'+i+'">🔊</button></div>'
+ }).join('')+'</div>'+B('↶ 退一步','undo')+(full?B('✓ 確認','submit','main'):'')+'<div id="lab-msg" role="status"></div><details><summary>家長代念</summary>'+q.prompt+'</details></article>'
+}
+function questionAudio(q){
+ if(q.unit==='class')return q.voice+'。聽完，照順序點圖片，最後按勾勾。'
+ if(q.unit==='mix')return '聽聽看。'+q.voice+'。選出你聽到的注音。'
+ if(q.unit==='find')return '請找出，'+q.voice
+ return q.voice
+}
+function soundResult(q,next){
+ const [s,name,z,j]=Atlas.data.chart.find(r=>r[0]===q.a)
+ return '<article class="lab-question"><h2>'+(feedback.ok?'✓ 聽對了！':'跟我念一次')+'</h2>'+Atlas.picture(s)+'<h2>'+name+'　'+z.replace(s,'<mark>'+s+'</mark>')+'</h2>'+B('🔊 聽拼音','spellback')+'<div class="spell-output"></div>'+B(next,'next','main')+'</article>'
+}
+
 function play(){
  const q=now(),answer=order.map(i=>q.opts[i]),next=index+1===list.length?'看成果':'下一題 →'
+ if(q.unit==='class')return actionPlay(q,answer,next)
+ if(feedback&&['find','mix'].includes(q.unit))return soundResult(q,next)
+ const illustrated=q.unit==='exam'&&!q.match&&q.opts.every(t=>icons[t])
  const prompt='<div class="lab-head"><b>'+by(q.unit).title+'　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:'+area)+'</div><progress max="'+list.length+'" value="'+(index+1)+'"></progress><article class="lab-question"><h2>'+(q.hidden?'仔細聽，再作答':q.prompt)+'</h2>'+(q.art?'<div class="lab-art">'+q.art+'</div>':'')
  const marked=q.stamp?'<p>你選了 <b class="marked">'+q.stamp+' '+(feedback?.choice||'')+'</b></p>':''
  const links=q.match&&answer.length>1?'<div class="lab-lines">'+[0,2].filter(i=>answer[i+1]).map(i=>'<span>'+answer[i]+'</span><i></i><span>'+answer[i+1]+'</span>').join('')+'</div>':''
@@ -95,13 +130,13 @@ function play(){
  const choices=picks.map((i,j)=>{
   const selected=order.includes(i)
   const dis=q.parts&&(selected||q.match&&i%2!==order.length%2)
-  const caption=q.pic?Atlas.picture(q.opts[i]):q.opts[i]
-  return '<div>'+B((selected?'<small>'+(order.indexOf(i)+1)+' </small>':'')+caption,'pick:'+i,dis?'dim':'')+(!q.pic&&!q.oral&&['help','read','meaning','class','phrase'].includes(q.unit)?B('▶','option:'+i,'mini'):'')+'</div>'
+  const caption=q.pic?Atlas.picture(q.opts[i]):illustrated?icon(q.opts[i]):q.opts[i]
+  return '<div>'+B((selected?'<small>'+(order.indexOf(i)+1)+' </small>':'')+caption,'pick:'+i,dis?'dim':'')+(!q.pic&&!q.oral&&(illustrated||['help','read','meaning','class','phrase'].includes(q.unit))?B('🔊','option:'+i,'mini'):'')+'</div>'
  }).join('')
  return prompt+B(q.oral?'聽示範':'▶ 再聽一次','listen')+(q.hidden?'<details><summary>家長代念</summary>'+q.voice+'</details>':'')+
  (q.oral?ReadBack.panel()+'<p>請家長聽完評量</p>':'')+
  (q.match?links+(answer.length%2?'<p>「'+answer.at(-1)+'」連到哪一個？</p>':''):q.parts?'<p class="line">'+(answer.length?answer.join(' → '):'依序點選')+'</p>':'')+
- '<div class="lab-options '+(q.match?'match':'')+'">'+choices+'</div>'+
+ '<div class="lab-options '+(q.match?'match':q.unit==='mix'?'phonemes':'')+'">'+choices+'</div>'+
  (q.parts?B('退一步','undo')+(answer.length===q.parts.length?B('確認','submit','main'):''):'')+(help?'<p>'+q.tip+'</p>':q.oral?'':B('提示','hint'))+'<div role="status" id="lab-msg"></div></article>'
 }
 function finish(){
@@ -150,7 +185,7 @@ function speak(s){
  if(!window.speechSynthesis)return fail()
  try{
  const u=new SpeechSynthesisUtterance(s.replaceAll('＋','加').replaceAll('−','減').replaceAll('＝','等於'))
- u.lang='zh-TW';u.rate=.8
+ u.lang='zh-TW';u.rate=.9
  u.voice=speechSynthesis.getVoices().find(v=>/^zh[-_]tw/i.test(v.lang))||null
  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()}
  speechSynthesis.cancel();speechSynthesis.speak(u)
@@ -158,12 +193,17 @@ function speak(s){
 }
 function begin(){
  index=0;results=[];reset();show('play')
- if(!now().oral)speak(now().voice)
+ if(!now().oral)speak(questionAudio(now()))
 }
 function assess(choice){
  if(feedback)return
  const q=now(),correct=choice===q.a||(!!q.match&&choice===[...q.parts.slice(2),...q.parts.slice(0,2)].join(' → ')),r={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join(''),q:q.id,choice,ok:correct,help,at:Date.now(),end:index===list.length-1}
  feedback=r;results.push(r);api.save(r);show('play')
+ if(q.unit==='class')speak((correct?'順序對了！':'跟我再做一次。')+q.voice)
+ if(['mix','find'].includes(q.unit)){
+  const [,name,,j]=Atlas.data.chart.find(r=>r[0]===q.a)
+  speak((correct?'答對了。':'跟我念一次。')+name+'的'+name[j])
+ }
 }
 function route(name){
  size=pref('size',3)
@@ -187,16 +227,30 @@ function act(cmd){
   list=make(u);return a==='start'?begin():show('preview')
  }
  if(a==='swap'){list[i]=pick(by(list[i].unit).questions.filter(q=>!list.includes(q)));return show('preview',false)}
- if(a==='hear')return speak(list[i].voice)
+ if(a==='hear')return speak(questionAudio(list[i]))
  if(a==='begin')return begin()
  if(a==='retry'){list=list.filter((_,j)=>!results[j].ok||results[j].help);return begin()}
- if(a==='next'&&feedback){if(++index===list.length)return show('finish');reset();show('play');if(!now().oral)speak(now().voice);return}
+ if(a==='next'&&feedback){if(++index===list.length)return show('finish');reset();show('play');if(!now().oral)speak(questionAudio(now()));return}
  const q=now()
+ if(a==='spellback'&&feedback){
+  const [,name,z,j]=Atlas.data.chart.find(r=>r[0]===q.a)
+  const btn=document.querySelector('[data-lab="spellback"]')
+  return Spell.play(btn,btn.nextElementSibling,[Spell.parts(name[j],z)])
+ }
  if(!q||feedback)return
- if(a==='listen'){if(q.oral){help=true;if(document.getElementById('read-record')?.textContent.includes('停止'))ReadBack.toggle();document.getElementById('read-audio')?.pause()}return speak(q.voice)}
+ if(a==='hint'&&q.unit==='class'){
+  help=true
+  return speak(q.parts.map((t,j)=>['第一步','第二步','第三步'][j]+'，'+t).join('。'))
+ }
+ if(a==='hint'&&q.unit==='mix'){
+  help=true;show('play',false)
+  const [,name,,j]=Atlas.data.chart.find(r=>r[0]===q.a)
+  return speak(name+'的'+name[j])
+ }
+ if(a==='listen'){if(q.oral){help=true;if(document.getElementById('read-record')?.textContent.includes('停止'))ReadBack.toggle();document.getElementById('read-audio')?.pause()}return speak(questionAudio(q))}
  if(a==='option')return speak(q.opts[i])
  if(a==='hint'){help=true;show('play',false);return}
- if(a==='undo'){order.pop();return show('play',false)}
+ if(a==='undo'){order.pop();show('play',false);if(q.unit==='class')speak('退一步');return}
  if(a==='submit'&&order.length===q.parts.length)return assess(order.map(x=>q.opts[x]).join(' → '))
  if(a==='pick'){
   if(!q.parts){
@@ -204,7 +258,7 @@ function act(cmd){
    return assess(q.opts[i])
   }
   if(order.includes(i)||order.length>=q.parts.length||q.match&&i%2!==order.length%2)return
-  order.push(i);show('play',false)
+  order.push(i);show('play',false);if(q.unit==='class')speak(q.opts[i]+(order.length===q.parts.length?'。排好了，按勾勾。':''))
  }
 }
 document.addEventListener('click',e=>{
