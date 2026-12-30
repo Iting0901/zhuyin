@@ -49,7 +49,7 @@ function unitCard(u,i){
  const n=awarded(state().awards).includes(u.id)?3:solved(u)
  return '<article><small>'+String(i+1).padStart(2,'0')+'　'+(n>=3?'★ 已獲徽章':n+' / 3 取得徽章')+'</small><h3>'+u.title+'</h3><p>'+u.tip+'</p><div>'+B('開始','start:'+u.id,'main')+B('預覽','preview:'+u.id)+'</div></article>'
 }
-const toneSteps=['direction','14','23','1234','oral','fill','words','phrase']
+const toneSteps=['direction','curve','14','23','1234','oral','fill','words','phrase']
 function menu(){
  const steps=area===4?toneSteps.map((id,i)=>by(id)?unitCard(by(id),i):'<article><small>0'+(i+1)+'　聲調</small><h3>'+({14:'一聲和四聲',23:'二聲和三聲',1234:'四聲混合',oral:'看注音念',words:'雙字詞語'})[id]+'</h3><p>聽聲或念出來，跟著曲線練習。</p><div>'+B('開始','tone:'+id,'main')+B('預覽','tonepreview:'+id)+'</div></article>').join(''):units.filter(u=>u.area===area).map(unitCard).join('')
  return header()+'<div class="lab-head"><h3>'+titles[area]+'</h3>'+[3,5,10].map(n=>B(n+' 題','size:'+n,n===size?'main':'')).join('')+'</div><small>題數以該單元可用題目為限。答錯與用過提示的題目優先。</small><div class="lab-grid">'+steps+'</div>'
@@ -63,9 +63,9 @@ function levels(){
 }
 function plan(){
  const selector=(title,k,options,d)=>'<label>'+title+'<select data-pref="'+k+'">'+options.map(([v,t])=>'<option value="'+v+'" '+(pref(k,d)===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
- return header()+'<h2>家長設定</h2><p>選好會自動儲存。指定的練習會出現在首頁和今日任務上方，可自由跳過。</p>'+
- selector('每日任務','daily',[['11111','全套 12 題'],['11000','聽與念 5 題'],['11100','聽、念、拼 8 題'],['00111','拼音、數學、友誼 7 題'],['00011','數學、友誼 4 題'],['11110','聽、念、拼、數學 11 題']],'11111')+
- selector('每天開始的難度','level',[[0,'先試試'],[1,'加點挑戰']],0)+
+ return header()+'<h2>家長設定</h2><p>選好會自動儲存。每日小課固定 3 題。以下設定適用於自由加練與長版任務。</p>'+
+ selector('長版任務','daily',[['11111','全套 12 題'],['11000','聽與念 5 題'],['11100','聽、念、拼 8 題'],['00111','拼音、數學、友誼 7 題'],['00011','數學、友誼 4 題'],['11110','聽、念、拼、數學 11 題']],'11111')+
+ selector('長版任務難度','level',[[0,'先試試'],[1,'加點挑戰']],0)+
  selector('加練單元','focus',[['auto','自動推薦'],...units.map(u=>[u.id,topics[u.area]+' · '+u.title])],'auto')+
  selector('練習室每回題數','size',[[3,'3 題'],[5,'5 題'],[10,'10 題']],3)+
  '<p id="pref-note" role="status"></p>'+B('預覽加練單元','preview:'+(by(pref('focus'))||recommend()).id)+B('注音熟悉度','levels')+B('看今日任務','today','main')+B('家長試用清單','check')
@@ -92,6 +92,9 @@ function reset(){
  }
 }
 const icons={
+ 踢球:'⚽',水壺:'🫗',書包:'🎒',長椅下:'🪑⬇️',樹上:'🌳⬆️',水裡:'🌊',下雨了:'🌧️',球破了:'⚽💥',肚子餓:'😋🍚',紅筆:'🔴🖊️',藍筆:'🔵🖊️',黃筆:'🟡🖊️',兔子:'🐰',小貓:'🐱',小狗:'🐶',藍隊:'🔵',白隊:'⚪',紅隊:'🔴',小花:'👧',老師:'🧑‍🏫',媽媽:'👩',書包裡:'🎒',桌子下:'🪑⬇️',車上:'🚗',
+ 我:'🧒',喜歡:'❤️',踢足球:'⚽',妹妹:'👧',正在:'⏳',畫畫:'🎨',跑進:'🏃',公園:'🌳',哥哥:'👦',每天:'📅',看書:'📖',打開:'👐',教室的門:'🚪',小鳥:'🐦',飛上:'🪽',樹枝:'🌿',爸爸:'👨',洗碗:'🧽🍽️',我們:'👫',一起:'🤝',去上學:'🏫',躲在:'🫣',桌子下面:'🪑⬇️',
+ 日:'☀️',太陽:'🌞',月:'🌙',月亮:'🌛',寫字:'✍️',橡皮擦:'🧽',擦字:'🧽📝',飛:'🪽',魚:'🐟',游泳:'🏊',白雲:'☁️',天空:'🌤️',小船:'⛵',水面:'🌊',紅燈:'🔴',停:'✋',綠燈:'🟢',行:'🚶',帽子:'🧢',頭:'🙂',鞋子:'👟',腳:'🦶',
  鉛筆:'✏️',課本:'📚',色筆:'🖍️',球鞋:'👟',洗手:'🧼👐',吃飯:'🍚🥢',收餐盒:'🍱',本子:'📓',打開書:'📖',舉手:'🙋',等點名:'🧑‍🏫📋',回答:'🙋💬',收玩具:'🧸📦',排隊:'🧍🧍🧍',去操場:'🏃⚽',睡覺:'😴',
  貓:'🐱',書:'📕',門:'🚪',香蕉:'🍌',足球:'⚽',枕頭:'🛏️',鍋子:'🍲',鳥:'🐦',牛:'🐮',馬:'🐴'
 }
@@ -99,7 +102,7 @@ const icon=t=>'<span class="action-icon" role="img" aria-label="'+t+'">'+icons[t
 const frames=(q,arr)=>'<div class="steps">'+q.parts.map((t,j)=>'<span class="'+(arr[j]?'filled':'')+'">'+(arr[j]?icon(arr[j]):j+1)+'</span>').join('<i>➜</i>')+'</div>'
 function actionPlay(q,answer,next){
  const full=answer.length===q.parts.length
- const head='<div class="lab-head"><b>聽指令　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:3')+'</div><article class="lab-question actions">'
+ const head=(q.mini?'':'<div class="lab-head"><b>聽指令　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:3')+'</div>')+'<article class="lab-question actions">'
  if(feedback)return head+'<h2>'+(feedback.ok?'✓ 順序對了！':'一起再做一次')+'</h2>'+(!feedback.ok?'你排的'+frames(q,answer)+'跟著老師排':'')+frames(q,q.parts)+B('🔊 聽順序','hear:'+index)+B(next,'next','main')+'</article>'
  return head+B('🔊 再聽一次','listen','main')+B('🐢 分步聽','hint')+
  frames(q,answer)+'<div class="action-grid">'+picks.map(i=>{
@@ -109,6 +112,11 @@ function actionPlay(q,answer,next){
 }
 function questionAudio(q){
  if(q.unit==='class')return q.voice+'。聽完，照順序點圖片，最後按勾勾。'
+ if(q.unit==='direction')return '聲音往上，還是往下？'+q.voice+'。'+q.voice
+ if(q.unit==='curve')return '二聲，還是三聲？'+q.voice+'。'+q.voice
+ if(q.unit==='split')return q.voice+'。可以用手指算一算。'
+ if(q.unit==='sentence')return q.voice+'。按喇叭聽詞語，排好再按勾勾。'
+ if(['read','help','meaning'].includes(q.unit))return q.voice+'。可以按喇叭聽選項。'
  if(q.example)return q.voice
  return q.voice
 }
@@ -118,25 +126,27 @@ function soundResult(q,next){
 }
 
 function play(){
- const q=now(),answer=order.map(i=>q.opts[i]),next=index+1===list.length?'看成果':'下一題 →'
+ const q=now(),answer=order.map(i=>q.opts[i]),next=index+1===list.length?(q.mini?'★ 下課':'看成果'):'下一題 →'
  if(q.unit==='class')return actionPlay(q,answer,next)
  if(feedback&&['find','mix'].includes(q.unit))return soundResult(q,next)
- const illustrated=q.unit==='exam'&&!q.match&&q.opts.every(t=>icons[t])
- const prompt='<div class="lab-head"><b>'+by(q.unit).title+'　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:'+area)+'</div><progress max="'+list.length+'" value="'+(index+1)+'"></progress><article class="lab-question"><h2>'+(q.hidden?'仔細聽，再作答':q.prompt)+'</h2>'+(q.art?'<div class="lab-art">'+q.art+'</div>':'')
+ const illustrated=['exam','read'].includes(q.unit)&&q.opts.every(t=>icons[t])
+ const listenable=illustrated||['help','read','meaning','sentence','measure','opposite','direction','curve','word','shape','similar','combine','exam','radical'].includes(q.unit)
+ const prompt=(q.mini?'':'<div class="lab-head"><b>'+by(q.unit).title+'　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:'+area)+'</div><progress max="'+list.length+'" value="'+(index+1)+'"></progress>')+'<article class="lab-question"><h2>'+(q.unit==='read'?'📖 聽故事，找答案':q.unit==='help'?'💬 你會怎麼做？':q.hidden?'仔細聽，再作答':q.prompt)+'</h2>'+(q.art?'<div class="lab-art">'+q.art+'</div>':'')
  const marked=q.stamp?'<p>你選了 <b class="marked">'+q.stamp+' '+(feedback?.choice||'')+'</b></p>':''
  const links=q.match&&answer.length>1?'<div class="lab-lines">'+[0,2].filter(i=>answer[i+1]).map(i=>'<span>'+answer[i]+'</span><i></i><span>'+answer[i+1]+'</span>').join('')+'</div>':''
  if(feedback)return prompt+marked+links+'<div role="status"><h3>'+(feedback.ok?'✓ 答對了':'再看一次')+'</h3><p>'+q.label+'</p><p>'+q.tip+'</p></div>'+B('再聽一次','hear:'+index)+B(next,'next','main')+'</article>'
  const choices=picks.map((i,j)=>{
   const selected=order.includes(i)
   const dis=q.parts&&(selected||q.match&&i%2!==order.length%2)
-  const caption=illustrated?icon(q.opts[i]):q.opts[i]
-  return '<div>'+B((selected?'<small>'+(order.indexOf(i)+1)+' </small>':'')+caption,'pick:'+i,dis?'dim':'')+(!q.oral&&(illustrated||['help','read','meaning','class','phrase','sentence','measure','opposite'].includes(q.unit))?B('🔊','option:'+i,'mini'):'')+'</div>'
+  const t=q.opts[i]
+  const caption=illustrated?icon(t):q.unit==='sentence'&&icons[t]?icon(t)+'<small>'+t+'</small>':q.unit==='help'&&!t.match(/^[🟢🟡🔴]/u)?['🔵','🟠','🟣'][j]+' '+t:q.unit==='curve'?'<strong class="tone-sign">'+t[0]+'</strong>'+t.slice(1):t
+  return '<div>'+B((selected?'<small>'+(order.indexOf(i)+1)+' </small>':'')+caption,'pick:'+i,dis?'dim':'')+(!q.oral&&listenable?B('🔊','option:'+i,'mini'):'')+'</div>'
  }).join('')
- return prompt+B(q.oral?'聽示範':'▶ 再聽一次','listen')+(q.hidden?'<details><summary>家長代念</summary>'+q.voice+'</details>':'')+
+ return prompt+B(q.oral?'聽示範':'▶ 再聽一次','listen')+(q.hidden||['read','help'].includes(q.unit)?'<details><summary>家長代念</summary>'+q.voice+'</details>':'')+
  (q.oral?ReadBack.panel()+'<p>請家長聽完評量</p>':'')+
  (q.match?links+(answer.length%2?'<p>「'+answer.at(-1)+'」連到哪一個？</p>':''):q.parts?'<p class="line">'+(answer.length?answer.join(' → '):'依序點選')+'</p>':'')+
  '<div class="lab-options '+(q.match?'match':q.example?'phonemes '+q.unit:'')+'">'+choices+'</div>'+
- (q.parts?B('退一步','undo')+(answer.length===q.parts.length?B('確認','submit','main'):''):'')+(help?'<p>'+q.tip+'</p>':q.oral?'':B('提示','hint'))+'<div role="status" id="lab-msg"></div></article>'
+ (q.parts?B('退一步','undo')+(answer.length===q.parts.length?B('✓ 確認','submit','main'):''):'')+(help?'<p>'+q.tip+'</p>':q.oral?'':B('提示','hint'))+'<div role="status" id="lab-msg"></div></article>'
 }
 function finish(){
  const n=results.filter(x=>x.ok&&!x.help).length,u=by(list[0].unit)
@@ -152,7 +162,7 @@ const tests=[
  ['classroom','課堂與模擬題','圈選或打勾後能看到自己的選擇。連線題依序點左、右兩欄，每配一組出現一條線。'],
  ['school','友誼練習','小一準備裡選友誼練習。作答後應有一句可以說的話，家長分析只記討論次數。'],
  ['plan','指定練習','選短文理解和 3 題，再到首頁找「家長指定」。測完可選回自動推薦。'],
- ['daily','今日任務','先預覽、試聽，進度不增加。做完一組重新整理，已完成的數量仍保留。'],
+ ['daily','今日小課','先預覽、試聽，進度不增加。做完一題重新整理能接續，三題完成就下課。'],
  ['review','錯題本','找一題曾答錯或用了提示的題目，確認有下次複習日期。提前練不會直接消掉。'],
  ['awards','成就徽章','同一個單元獨立答對 3 道不同題目，該單元徽章會亮起。'],
  ['plan','跨裝置同步','先讓兩台裝置都打開新版並完成配對。修改指定練習，等兩邊同步後，在另一台重新整理查看。']
@@ -172,6 +182,10 @@ document.addEventListener('change',e=>{
 })
 
 function renderLab(){
+ if(mode==='play'&&now()?.mini){
+  const n=4-list.length+index
+  return '<section class="lab mini-lesson"><div class="mini-head"><b>今日小課　'+n+' / 3</b>'+B('⏸ 先休息','today')+'</div>'+play()+'</section>'
+ }
  return '<section class="lab">'+({menu,preview,play,finish,awards:gallery,plan,levels,check:checklist}[mode]())+'</section>'
 }
 function show(v,scroll=true){
@@ -196,8 +210,12 @@ function begin(){
 }
 function assess(choice){
  if(feedback)return
- const q=now(),correct=choice===q.a||(!!q.match&&choice===[...q.parts.slice(2),...q.parts.slice(0,2)].join(' → ')),r={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join(''),q:q.id,choice,ok:correct,help,at:Date.now(),end:index===list.length-1}
+ const q=now(),correct=choice===q.a||(!!q.match&&choice===[...q.parts.slice(2),...q.parts.slice(0,2)].join(' → ')),r={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join(''),q:q.id,mini:q.mini||0,choice,ok:correct,help,at:Date.now(),end:index===list.length-1}
  feedback=r;results.push(r);api.save(r);show('play')
+ if(['curve','direction','read','help','sentence','opposite','meaning','measure','shape','word','count','split'].includes(q.unit)){
+  const answer=q.unit==='curve'||q.unit==='direction'?q.voice+'。'+q.a.replace(/^[↗↘ˊˇ] */,'')+'。跟我念。'+q.voice:q.unit==='sentence'?q.parts.join(''):q.a
+  speak((correct?'答對了。':'一起聽一次。')+answer)
+ }
  if(q.unit==='class')speak((correct?'順序對了！':'跟我再做一次。')+q.voice)
  if(['mix','find'].includes(q.unit)){
   const {name,letter}=q.example
@@ -229,7 +247,7 @@ function act(cmd){
  if(a==='hear')return speak(questionAudio(list[i]))
  if(a==='begin')return begin()
  if(a==='retry'){list=list.filter((_,j)=>!results[j].ok||results[j].help);return begin()}
- if(a==='next'&&feedback){if(++index===list.length)return show('finish');reset();show('play');if(!now().oral)speak(questionAudio(now()));return}
+ if(a==='next'&&feedback){if(++index===list.length){if(list[0].mini){Daily.open();speak('今天完成了，休息吧！');return}return show('finish')};reset();show('play');if(!now().oral)speak(questionAudio(now()));return}
  const q=now()
  if(a==='spellback'&&feedback){
   const {letter,z}=q.example
@@ -247,8 +265,13 @@ function act(cmd){
   return speak(name+'的'+letter+'。慢慢念。'+letter)
  }
  if(a==='listen'){if(q.oral){help=true;if(document.getElementById('read-record')?.textContent.includes('停止'))ReadBack.toggle();document.getElementById('read-audio')?.pause()}return speak(questionAudio(q))}
- if(a==='option')return speak(q.opts[i])
- if(a==='hint'){help=true;show('play',false);return}
+ if(a==='option'){
+  const t=q.opts[i]
+  if(q.unit==='direction')return speak(t.startsWith('↗')?'往上，魚':'往下，兔')
+  if(['word','shape','similar','combine','radical'].includes(q.unit))help=true
+  return speak(q.unit==='curve'?(t[0]==='ˊ'?'二聲，往上。魚':'三聲，先低再上。雨'):t==='行'&&q.match?'行走':t.replace(/^[🔴🟡🟢↗↘] */u,''))
+ }
+ if(a==='hint'){help=true;show('play',false);return speak(q.tip)}
  if(a==='undo'){order.pop();show('play',false);if(q.unit==='class')speak('退一步');return}
  if(a==='submit'&&order.length===q.parts.length)return assess(order.map(x=>q.opts[x]).join(' → '))
  if(a==='pick'){
@@ -257,7 +280,7 @@ function act(cmd){
    return assess(q.opts[i])
   }
   if(order.includes(i)||order.length>=q.parts.length||q.match&&i%2!==order.length%2)return
-  order.push(i);show('play',false);if(q.unit==='class')speak(q.opts[i]+(order.length===q.parts.length?'。排好了，按勾勾。':''))
+  order.push(i);show('play',false);if(['class','sentence'].includes(q.unit))speak(q.opts[i]+(order.length===q.parts.length?'。排好了，按勾勾。':''))
  }
 }
 document.addEventListener('click',e=>{
@@ -275,5 +298,5 @@ function awarded(data){
  const a=new Set(Array.isArray(data)?data:[]),ids=new Set([...a].filter(x=>by(x)))
  return [...ids].sort()
 }
-return {init:f=>api=f,prefs,merge,awarded,render:renderLab,route,entry,suggest,pref,solved,assigned:qs=>{list=qs;area=qs[0].k-4;daily=true;begin()}}
+return {audio:questionAudio,init:f=>api=f,prefs,merge,awarded,render:renderLab,route,entry,suggest,pref,solved,assigned:qs=>{list=qs;area=qs[0].k-4;daily=true;begin()}}
 })()

@@ -62,9 +62,83 @@ function summarize(){
  const total=goals.reduce((a,b,i)=>a+b*Number(mask[i]),0)+need,done=counts.reduce((a,b)=>a+b,0)+Math.min(3,review.count)
  return {rows,today,review,counts,total,done}
 }
+// A lesson advances only after three distinct answers and a new Taiwan day.
+const stages=[
+ ['👂','聽出聲調',[
+ ['direction','聲音上去，還是下來？','用手跟著聲音往上或往下畫。',[0,5,1]],
+ ['curve','二聲和三聲','聽一聽，是往上，還是先低再上？',[0,1,2]],
+ ['curve','換個字聽聽看','聽完先跟著念，再選聲調。',[3,4,5]]]],
+ ['🔎','找出注音',[
+ ['find','聽開頭','聽第一個音，再選注音。',[2,0,1]],
+ ['find','聽尾音','把最後的音拉長，再選一個。',[30,31,32]],
+ ['mix','換個詞試試','聽清楚，從三個注音裡找一個。',[2,30,0]]]],
+ ['🎒','跟著指令做',[
+ ['class','先做什麼？','聽完再照順序點兩張圖。',[7,6,8]],
+ ['class','整理書包','先聽完，再選兩張圖。',[0,1,9]],
+ ['class','記住三件事','照順序選三張圖，忘了可以分步聽。',[5,2,3]]]],
+ ['📖','聽故事說一說',[
+ ['read','誰做了什麼？','聽小故事，再找出答案。',[0,1,2]],
+ ['read','找故事裡的線索','想一想剛才發生的事。',[3,4,5]],
+ ['sentence','排一句話','按小喇叭聽詞語，再排成一句話。',[0,1,2]]]],
+ ['⚽','玩數量',[
+ ['count','點一點，數一數','用手指一顆一顆數。',[2,4,8]],
+ ['count','哪個比較大？','挑出最大的數字。',[1,3,5]],
+ ['split','拿走幾顆？','伸出五根手指，收起拿走的數量。',[0,1,2]]]],
+ ['🤝','和同學相處',[
+ ['help','說出自己的想法','先聽聽看，再選你想說的話。',[3,4,5]],
+ ['help','什麼時候找大人？','遇到危險，可以立刻找大人幫忙。',[0,2,6]],
+ ['help','試試看，還是求助？','想想看，你會怎麼做？',[7,9,12]]]]
+]
+const pathLessons=stages.flatMap(([icon,title,lessons],stage)=>lessons.map(([unit,name,tip,ids],part)=>({icon,title,stage,part,unit,name,tip,ids})))
+function currentLesson(){
+ const rows=School.clean(original().school).filter(r=>r.mini)
+ let step=rows.reduce((n,r)=>Math.max(n,r.mini),1)
+ const today=day(Date.now())
+ function build(){
+  const info=pathLessons[(step-1)%pathLessons.length],round=Math.floor((step-1)/pathLessons.length)
+  const qs=Lessons.units.find(u=>u.id===info.unit).questions
+  const list=info.ids.map(i=>qs[i])
+  if(round){
+   const pool=qs.filter((q,i)=>{
+    switch(info.unit){
+     case 'class':return q.parts.length===(info.part===2?3:2)
+     case 'find':return info.part===0?i<21:i>=24
+     case 'count':return i%2===info.part
+     case 'split':return i<4
+     case 'help':return info.part===0?[3,4,5].includes(i):info.part===1?[0,1,2,6].includes(i):i>=7
+     default:return true
+    }
+   })
+   const offset=round*3+info.part*3
+   for(let i=0;i<3;i++)list[i]=pool[(offset+i)%pool.length]
+   if(info.unit==='direction')list[1]=qs[(offset+5)%10]
+  }
+  const history=rows.filter(r=>r.mini===step&&list.some(q=>q.id===r.q))
+  const todo=list.filter(q=>!history.some(r=>r.q===q.id))
+  return {...info,step,round,list,todo,done:3-todo.length,last:Math.max(...history.map(r=>day(r.at)))}
+ }
+ const info=build()
+ if(info.done===3&&info.last<today){step++;return build()}
+ return info
+}
 function banner(){
- const {review,done,total}=summarize()
- return '<section class="daily-banner"><div><b>'+(done===total?'★ 今天完成了！':'今日任務　'+done+' / '+total)+'</b><progress value="'+done+'" max="'+total+'"></progress><small>'+(review.due.length?review.due.length+' 項到期複習':'依家長設定，分次完成')+'</small></div>'+button(done===total?'看看紀錄':'開始練習 →','open','go')+'</section>'
+ const c=currentLesson()
+ return '<section class="daily-banner"><div><b>'+(c.done===3?'★ 今天完成了！':'今日小課　'+c.done+' / 3')+'</b><progress value="'+c.done+'" max="3"></progress><small>'+c.icon+' 第 '+(c.stage+1)+' 階段 · '+c.name+'</small></div>'+button(c.done===3?'看進度':c.done?'繼續 →':'今天只做 3 題 →','open','go')+'</section>'
+}
+function miniPage(){
+ School.stop();active=true;zone=0;plans=[]
+ const c=currentLesson(),done=c.done===3
+ const map=stages.map(([icon,title],i)=>'<li class="'+(i===c.stage?'here':'')+'"><span>'+icon+'</span>'+title+'<b>'+(i<c.stage?'✓':i===c.stage?(c.part+Number(done))+' / 3':'')+'</b></li>').join('')
+ const preview=c.list.map((q,i)=>'<div class="day-row"><div>'+(!c.todo.includes(q)?'✓ ':'')+safeText(q.label)+'</div>'+button('🔊 試聽','sample:'+i)+'</div>').join('')
+ render('<div class="day-panel mini-course"><div class="day-title"><b>第 '+(c.stage+1)+' 階段 · '+c.title+'</b><b>第 '+(c.part+1)+' 課 / 3</b></div>'+
+ '<div class="mini-main"><div class="mini-icon">'+(done?'🌟':c.icon)+'</div><h2>'+(done?'今天完成了，休息吧！':c.name)+'</h2><p>'+(done?'下一堂課明天再開始。':c.tip)+'</p><div class="mini-dots" aria-label="已完成 '+c.done+' 題">'+[0,1,2].map(i=>'<span class="'+(i<c.done?'filled':'')+'">'+(i<c.done?'✓':i+1)+'</span>').join('')+'</div>'+
+ (done?button('🏠 回首頁','rest','go'):button(c.done?'▶ 繼續剩下 '+c.todo.length+' 題':'▶ 開始 3 題','mini','go'))+button(!done&&c.stage===0?'🔊 先聽老師示範':'🔊 聽說明','intro')+'</div>'+
+ '<details><summary>家長預覽 · 試聽不計分</summary>'+preview+'</details><details><summary>課程地圖 · 第 '+(c.round+1)+' 輪</summary><ol>'+map+'</ol><small>每階段 3 堂，每堂 3 題。答錯也算完成，沒做完下次接著做。台灣時間隔天才開下一課，休息幾天都不用補課。完成一輪後換題複習。</small></details>'+
+ '<details><summary>家長選用 · 自由加練</summary><p>下列練習另外記錄，不影響每日小課。</p>'+Lab.suggest()+button('長版任務','long')+button('錯題本','book')+'</details></div>')
+}
+function open(keep=false){
+ if(keep)return longPage(true)
+ return miniPage()
 }
 function toneQuestion(m,q,tones,other){
  const {w,z,t}=q
@@ -102,7 +176,7 @@ function row(list,title,sub,done=false){
  const i=plans.push(list)-1
  return '<div class="day-row"><div><b>'+title+'</b><small>'+sub+'</small></div>'+button(done?'再練':'開始','play:'+i,done?'':'go')+'</div>'
 }
-function open(keep=false){
+function longPage(keep=false){
  if(!keep)level=Lab.pref('level',0)
  active=true;zone=0;School.stop();plans=[]
  const {rows,today,review,counts,total,done}=summarize()
@@ -115,13 +189,13 @@ function open(keep=false){
   const remain=goal-counts[k]
   return row(practice(k,remain||goal,rows,tones),'<i class="day-icon day-'+k+'">'+icons[k]+'</i>'+kinds[k],counts[k]+' / '+goal+' 題'+(k===1?' · 請家長陪念':''),!remain)
  }).join('')
- render('<div class="day-panel"><div class="day-title"><h2>今日任務</h2><b>'+done+' / '+total+'</b></div><progress max="'+total+'" value="'+done+'"></progress><p>'+(done===total?'★ 今天的任務完成了，休息一下吧！':'選一項開始，做完可以先休息。')+'</p>'+
+ render('<div class="day-panel"><div class="day-title"><h2>長版任務</h2><b>'+done+' / '+total+'</b></div><progress max="'+total+'" value="'+done+'"></progress><p>'+(done===total?'★ 今天的任務完成了，休息一下吧！':'選一項開始，做完可以先休息。')+'</p>'+
  '<div class="day-choices">'+button('先試試','level:0',level?'':'go')+button('加點挑戰','level:1',level?'go':'')+'</div><p>今天練 '+[...toneSet].map(t=>names[t]).join('、')+'　'+button('換聲調','pick')+'</p><div id="day-pick" hidden>'+['','14','23','1234'].map((v,i)=>button(['自動','一、四聲','二、三聲','全部四聲'][i],'pair:'+v)).join('')+'</div>'+
  Lab.suggest()+block+tasks+button('錯題本 · '+review.all.length,'book')+' '+button('家長先看題目','preview')+'<small>每天最多安排 3 項到期複習。複習也會計入相同類型的任務。台灣時間午夜換日。</small></div>')
 }
 function preview(){
  const titles=[...app.querySelectorAll('.day-row b')].map(b=>b.lastChild.textContent)
- render('<div class="day-panel"><h2>今天的題目</h2><p>試聽不計分。點各組的「開始」就會用這一份。</p>'+plans.map((list,i)=>'<section class="card"><div class="day-title"><b>'+titles[i]+'</b>'+button('開始','play:'+i,'go')+'</div>'+list.map((q,j)=>'<div class="day-row"><div>'+safeText(q.label||q.desc)+(q.k===3?'<small>'+q.voice+'</small>':'')+'</div>'+((q.sound||q.voice)?button('▶ 試聽','hear:'+i+':'+j):'家長代念')+'</div>').join('')+'</section>').join('')+button('回今日任務','open')+'</div>')
+ render('<div class="day-panel"><h2>今天的題目</h2><p>試聽不計分。點各組的「開始」就會用這一份。</p>'+plans.map((list,i)=>'<section class="card"><div class="day-title"><b>'+titles[i]+'</b>'+button('開始','play:'+i,'go')+'</div>'+list.map((q,j)=>'<div class="day-row"><div>'+safeText(q.label||q.desc)+(q.k===3?'<small>'+q.voice+'</small>':'')+'</div>'+((q.sound||q.voice)?button('▶ 試聽','hear:'+i+':'+j):'家長代念')+'</div>').join('')+'</section>').join('')+button('回長版任務','long')+'</div>')
 }
 function notebook(){
  active=true;zone=0;plans=[]
@@ -158,6 +232,19 @@ function report(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-day]');if(!b)return
  const [action,v,j]=b.dataset.day.split(':')
+ if(action==='mini'){
+  const c=currentLesson()
+  if(!c.todo.length)return miniPage()
+  return Lab.assigned(c.todo.map(q=>({...q,mini:c.step})))
+ }
+ if(action==='intro'){
+  const c=currentLesson()
+  if(c.done<3&&c.stage===0)return say(c.part===0?'跟我一起用手畫。魚，往上。／兔，往下。／換你試試看。':'先聽我念。魚，二聲，往上。／雨，三聲，先低再上。／換你念。魚。／雨。')
+  return say(c.done===3?'今天完成了，休息吧！':c.tip+'。還有'+c.todo.length+'題。按綠色按鈕開始。')
+ }
+ if(action==='sample')return say(Lab.audio(currentLesson().list[+v]))
+ if(action==='rest'){active=false;quit();window.goPage('map');return}
+ if(action==='long')return longPage()
  if(action==='period'){period=+v;b.closest('.day-panel').outerHTML=report();return}
  if(action==='hear'){const q=plans[v][j];return say(q.sound||q.voice)}
  if(action==='play')return play(+v)

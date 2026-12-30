@@ -45,7 +45,7 @@ stories.forEach(([label,voice,...rest],i)=>add(3,Number(i>=6),{label,voice,optio
 items.push(...Lessons.items)
 const lookup=new Map(items.map(q=>[q.id,q]))
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-const clean=rows=>(Array.isArray(rows)?rows:[]).filter(r=>r&&lookup.has(r.q)&&Number.isSafeInteger(r.at)&&r.at>0&&/^[0-9a-f]{24}$/.test(r.id)&&[true,false,null].includes(r.ok)).slice(0,1000).map(r=>({id:r.id,q:r.q,at:r.at,ok:r.ok,help:!!r.help,choice:String(r.choice??'').slice(0,32),end:!!r.end}))
+const clean=rows=>(Array.isArray(rows)?rows:[]).filter(r=>r&&lookup.has(r.q)&&Number.isSafeInteger(r.at)&&r.at>0&&/^[0-9a-f]{24}$/.test(r.id)&&[true,false,null].includes(r.ok)).slice(0,1000).map(r=>({id:r.id,q:r.q,mini:Number.isSafeInteger(r.mini)&&r.mini>0&&r.mini<100000?r.mini:0,at:r.at,ok:r.ok,help:!!r.help,choice:String(r.choice??'').slice(0,32),end:!!r.end}))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
 const B=(text,cmd,c='',disabled=false)=>`<button type="button" data-school="${cmd}" class="${c}" ${disabled?'disabled':''}>${text}</button>`
@@ -116,7 +116,7 @@ function puzzle(q){
  <div class="sc-actions">${B('退一步','undo','',!seq.length)}${B('檢查好了！','submit','green',!full||k===0&&!tone)}</div>`
  }
  if(k===2)return `<div class="sc-frame" style="--cols:${Math.min(5,q.total)}">${Array.from({length:q.total},(_,i)=>'<span>'+(i<q.a?'★':help?'☆':'')+'</span>').join('')}</div><div class="sc-equation">${q.a} ＋ <b>？</b> ＝ ${q.total}</div><div class="sc-picks">${picks.map(n=>B(n,'number:'+n,'sc-key')).join('')}</div>${help?'<p>空心星星有幾顆？從左邊數一數。</p>':B('提示：幫我補上星星','help')}`
- return `<div class="sc-options">${picks.map((v,i)=>'<div>'+B('▶ '+(i+1),'read:'+v)+B(q.options[v],'choose:'+v)+'</div>').join('')}</div><small>可以先聽選項，再選一個最接近你想法的答案。</small>`
+ return `<div class="sc-options">${picks.map((v,i)=>'<div>'+B('🔊 '+(i+1),'read:'+v)+B(['🔵','🟠','🟣'][i]+' '+q.options[v],'choose:'+v)+'</div>').join('')}</div><small>可以先聽選項，再選一個最接近你想法的答案。</small>`
 }
 function response(q){
  const r=feedback
@@ -146,11 +146,15 @@ function record(choice,ok){
  const r={id:id(),q:now().id,choice:String(choice),ok,help,at:Date.now(),end:pos===deck.length-1}
  feedback=r;outcomes.push(r);api.save(r)
 }
+function listen(){
+ const q=now()
+ speak(k===3?q.voice+'。按小喇叭聽聽看，再點旁邊的答案。':q.voice)
+}
 function act(cmd){
  const [a,v]=cmd.split(':'),i=Number(v)
  if(a==='listen')return speak(deck[i].voice)
  if(a==='read')return speak(now().options[i])
- if(a==='play')return speak(now().voice)
+ if(a==='play')return listen()
  if(a==='phrase')return speak(now().phrase)
  stop()
  if(a==='home')view='home'
@@ -173,7 +177,7 @@ function act(cmd){
  }
  api.paint()
  if(['start','next','begin','retry','home','preview'].includes(a))document.querySelector('.school')?.scrollIntoView({block:'start'})
- if(view==='play'&&['start','begin','next','retry'].includes(a))speak(now().voice)
+ if(view==='play'&&['start','begin','next','retry'].includes(a))listen()
  if(a==='choose')speak(now().note+'。你可以這樣說。'+now().phrase)
 }
 function assigned(list){
