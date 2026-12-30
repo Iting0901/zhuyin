@@ -1,0 +1,30 @@
+.sound-mode{display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;color:#465941;margin-bottom:12px;font-weight:bold}
+.sound-mode select{font:inherit;color:#214e43;background:#fffcf3;padding:8px 12px;border-radius:12px;border:1px solid #cdbe96;min-height:42px}
+.s-start{color:#2656ac}.s-mid{color:#127246}.s-end{color:#a74706}.s-tone{color:#b52342}
+.sound-key{font-size:15px;line-height:1.8}
+.rimes .sheet{grid-template-columns:repeat(5,1fr)}
+.rimes .sheet button{font-size:24px;padding:10px 0}
+.rimes .sheet button[aria-pressed=true] b,.spell-line .now-saying b{color:white}
+.rimes .term{display:block;font-size:24px}
+.rime-card>div{margin:8px 0}
+.rime-card hr{border:0;border-top:1px solid #dbca9c;margin:15px 0}
+.rime-card button{padding:9px 14px;font-size:16px;min-height:44px}
+.rime-card strong{font-size:48px}
+.rime-card small{font-size:16px}
+.spell-line:not(:empty){line-height:1.45;gap:2px}
+.spell-line .now-saying{box-shadow:0 2px 0 #163d2e}
+@media(max-width:670px){
+body[data-section=chart] #subnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rimes .term{font-size:20px}
+.rimes .sheet button{font-size:19px}
+.rimes .focus-card{position:static}
+.rime-card strong{font-size:34px}
+.rime-card>div{margin:4px 0}
+.rime-card hr{margin:9px 0}
+.sound-key{font-size:13px}
+.rime-card small{font-size:14px}
+.spell-line:not(:empty){font-size:16px}
+.spell-line span{padding:4px}
+}
+@media(max-height:850px){.atlas .focus-card{position:static}}
+@media print{.sound-mode{display:none}}

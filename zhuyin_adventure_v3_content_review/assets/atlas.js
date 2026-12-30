@@ -74,8 +74,8 @@ const words=characters.flatMap(([group,...items])=>items.map(s=>[...s.split(' ')
 const sayings=idioms.map(s=>{const [w,...a]=s.split(' ');return [w,a.slice(0,4),...a.slice(4)]})
 const nums=[1,2,3,4,5,6,7,8,9]
 const mul=nums.flatMap(a=>nums.map(b=>[a,b]))
-const data={chart:table,han:words,idioms:sayings,math:mul}
-const titles={chart:'寶可夢注音總表',han:'生活國字',idioms:'簡單成語',math:'九九乘法表'}
+const data={rimes:Spell.rimes,chart:table,han:words,idioms:sayings,math:mul}
+const titles={rimes:'結合韻練習',chart:'寶可夢注音總表',han:'生活國字',idioms:'簡單成語',math:'九九乘法表'}
 const ids=Object.keys(data)
 const keys=new Set(ids.flatMap(k=>data[k].map(r=>k+'-'+r.slice(0,k==='math'?2:1).join(''))))
 const clean=arr=>[...new Set(Array.isArray(arr)?arr.filter(x=>keys.has(x)):[])].sort()
@@ -106,9 +106,9 @@ function merge(a,b){
  a.atlasTimes=times
  a.atlas=resolve([...a.atlas,...b.atlas],times)
 }
-const routes=[['chart','總表'],['tone','聲調'],['symbols','圖鑑'],['quiz','尋寶'],['write','書寫'],['blend','拼音'],['story','故事']]
+const routes=[['chart','總表'],['rimes','結合韻'],['tone','聲調'],['symbols','圖鑑'],['quiz','尋寶'],['write','書寫'],['blend','拼音'],['story','故事']]
 const sub=page=>routes.some(([p])=>p===page)?routes:['han','idioms'].includes(page)?[['han','認國字'],['idioms','學成語']]:[]
-const current={chart:0,han:0,idioms:0,math:11}
+const current={rimes:0,chart:0,han:0,idioms:0,math:11}
 if(typeof location!=='undefined'&&location.hash==='#han'){
  const initial=new URLSearchParams(location.search).get('word')
  current.han=Math.max(0,words.findIndex(r=>r[0]===initial))
@@ -127,6 +127,7 @@ function links(){
 }
 function detail(p){
  const [w,z,a,b]=data[p][current[p]]
+ if(p==='rimes')return [Spell.lesson(data[p][current[p]]),a]
  if(p==='chart'){
   const [,name,letter,sound]=cues[w],hint=typeof hints==='undefined'?null:hints[w]
   const hidden=['symbol','photo'].includes(mask)&&!reveal
@@ -139,7 +140,7 @@ function detail(p){
   const sum=Array(z).fill(w).join(' + ')
   return ['<div class="dots" style="--n:'+w+'">'+'<i></i>'.repeat(w*z)+'</div><div><b>'+w+' × '+z+' = '+w*z+'</b><div>每排 '+w+' 顆，共 '+z+' 排</div><small>'+sum+' = '+w*z+'</small></div>',w+'乘以'+z+'等於'+w*z+'。每排'+w+'顆，共'+z+'排。']
  }
- const term=p==='han'?'<strong>'+w+'</strong><b>'+z+'　'+a+'</b>':'<b class="ruby">'+[...w].map((c,i)=>'<span>'+c+'<small>'+z[i]+'</small></span>').join('')+'</b>'
+ const term=p==='han'?'<strong>'+w+'</strong><b>'+Spell.colored(z)+'　'+a+'</b>':'<b class="ruby">'+[...w].map((c,i)=>'<span>'+c+'<small>'+z[i]+'</small></span>').join('')+'</b>'
  return ['<div>'+term+(p==='idioms'?'<div>'+a+'</div>':'')+'<div class="sample">'+b+'</div></div>',w+'。'+a+'。'+b]
 }
 function render(p,history){
@@ -149,6 +150,12 @@ function render(p,history){
  const grid=(start,end)=>list.slice(start,end).map(([c,n,,j],i)=>tile(start+i,p==='chart'?(mask==='photo'?c:picture(c)+(mask==='symbol'?'':c+'<small>'+cues[c][2]+'</small>')):c)).join('')
  const group=(t,s,e)=>'<h3>'+t+'</h3><div class="sheet">'+grid(s,e)+'</div>'
  let body=''
+ if(p==='rimes'){
+  body='<div class="sound-key">'+Spell.colored('ㄐ')+' 聲母　'+Spell.colored('ㄧ')+' 介音　'+Spell.colored('ㄚ')+' 韻母　'+Spell.colored('ˇ')+' 聲調</div>'
+  for(const m of ['ㄧ','ㄨ','ㄩ']){
+   body+='<h3>'+m+' 家族</h3><div class="sheet">'+list.map(([r,,w],i)=>r[0]===m?tile(i,Spell.colored(r)+'<small>'+w+'</small>'):'').join('')+'</div>'
+  }
+ }
  if(p==='chart')body=group('聲母',0,21)+group('介音',21,24)+group('韻母',24,37)+'<p>一聲不標調號　ˊ 二聲　ˇ 三聲　ˋ 四聲　˙ 輕聲</p>'
  if(p==='han')body=characters.map(([g,...v])=>{const i=list.findIndex(r=>r[4]===g);return group(g,i,i+v.length)}).join('')
  if(p==='idioms')body=group('選一句，聽聽看',0,list.length)
@@ -157,16 +164,20 @@ function render(p,history){
   body='<div class="times"><span>×</span>'+nums.map(a=>'<span class="'+(x===a?'lit':'')+'">'+a+'</span>').join('')+nums.map(b=>'<span class="'+(y===b?'lit':'')+'">'+b+'</span>'+nums.map(a=>tile((a-1)*9+b-1,'<span aria-label="'+a+' 乘以 '+b+' 等於 '+a*b+'">'+a*b+'</span>',a===x||b===y?'lit':'')).join('')).join('')+'</div><p>上面看每排幾顆，左邊看有幾排。點答案就能數一數。</p>'
  }
  const controls=p==='chart'?'<div class="masks">'+['自由看','藏注音','藏圖片','完整拼讀'].map((t,i)=>'<button data-study="mode:'+i+'" aria-pressed="'+(mask===['show','symbol','photo','full'][i])+'">'+t+'</button>').join('')+'</div>':''
- return Lab.entry(p)+'<section class="atlas '+p+'">'+controls+'<div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card"><div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" aria-pressed="'+done(idx)+'">'+(done(idx)?'★ 已學過<br><small style="color:inherit;margin:0;font-size:12px">點此取消</small>':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status" class="spell-line"></small>'+(p==='han'||p==='idioms'?'<button class="sentence-voice" data-study="sentence">▶ '+(p==='han'?'聽造詞和例句':'聽解釋和例句')+'</button>':'')+'</div><div class="catalog">'+body+'</div></div></section>'
+ return (p==='rimes'?'':Lab.entry(p))+'<section class="atlas '+p+'">'+controls+'<div class="atlas-title"><h2>'+titles[p]+'</h2><span>★ '+list.filter((_,i)=>done(i)).length+' / '+list.length+'</span></div><div class="spread"><div class="focus-card">'+(p==='math'?'':Spell.controls())+'<div class="term">'+detail(p)[0]+'</div><div class="atlas-actions"><button data-study="say">▶ 聽一聽</button><button data-study="mark" aria-pressed="'+done(idx)+'">'+(done(idx)?'★ 已學過<br><small style="color:inherit;margin:0;font-size:12px">點此取消</small>':'☆ 學過了')+'</button><button data-study="next">下一個 →</button></div><small role="status" class="spell-line"></small>'+(p==='han'||p==='idioms'?'<button class="sentence-voice" data-study="sentence">▶ '+(p==='han'?'聽造詞和例句':'聽解釋和例句')+'</button>':'')+'</div><div class="catalog">'+body+'</div></div></section>'
 }
 function act(p,b,paint,mark){
  if(!ids.includes(p))return
  const cmd=b.dataset.study
- if(cmd==='say'||cmd==='sentence'){
+ if(cmd==='say'||cmd==='sentence'||cmd==='join'){
   const out=document.querySelector('.focus-card [role=status]')
   const [w,z]=data[p][current[p]]
   let lines
   if(cmd==='sentence'||p==='math')lines=[[detail(p)[1]]]
+  else if(p==='rimes'){
+   const [r,,word,reading]=data[p][current[p]]
+   lines=cmd==='join'?[[...r,r]]:[Spell.parts(word,reading)]
+  }
   else if(p==='han')lines=[Spell.parts(w,z)]
   else if(p==='idioms')lines=[...[...w].map((c,i)=>Spell.parts(c,z[i])),[w]]
   else{
