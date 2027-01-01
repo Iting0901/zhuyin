@@ -83,6 +83,7 @@ window.Spell=(()=>{
   if(active?.button===button){stop();return}
   stop()
   TeacherVoice.stop()
+  const flow=TeacherVoice.flow()
   const run=active={button,out,caption:button.textContent}
   button.textContent='■ 停止'
   try{
@@ -97,7 +98,8 @@ window.Spell=(()=>{
     const chips=line.map(t=>{const span=document.createElement('span');if(joined.has(t)||/^[ㄅ-ㄩ]$/.test(t)||Object.values(tones).includes(t))span.innerHTML=colored(t);else span.textContent=t;return span})
     out.replaceChildren(...chips)
     if(out.getBoundingClientRect().bottom>innerHeight)out.scrollIntoView({block:'nearest'})
-    for(const [i,text] of line.entries()){
+    for(let i=0;i<line.length;i++){
+     const text=line[i]
      if(active!==run||!button.isConnected)return
      chips[i].className='now-saying'
      if(/^[ㄅ-ㄩ]$/.test(text)){
@@ -109,12 +111,16 @@ window.Spell=(()=>{
       run.source=null
       }else{
       let failed=false
-      await TeacherVoice.say(joined.get(text)||text,()=>{failed=true})
+      // Keep the tone label and the final character in one spoken phrase.
+      const pair=flow&&i===line.length-2&&Object.values(tones).includes(text)
+      if(pair)chips[i+1].className='now-saying'
+      await TeacherVoice.say(pair?text+'，'+line[i+1]:(joined.get(text)||text),()=>{failed=true})
+      if(pair){chips[i].className='';i++}
       if(failed)throw Error()
      }
      chips[i].className=''
      if(i<line.length-1||line!==sequence.at(-1)){
-      const pause=i===line.length-1?340:i===0?240:tones['']===text||text.endsWith('聲')?200:100
+      const pause=i===line.length-1?340:i===0?210:!flow?210:/^[ㄅ-ㄩ]$/.test(text)?25:110
       await new Promise(resolve=>setTimeout(resolve,pause))
      }
     }

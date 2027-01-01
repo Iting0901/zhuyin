@@ -4,9 +4,11 @@ window.TeacherVoice=(()=>{
  const synth=window.speechSynthesis, key='zh-reading-voice-v1'
  const el=id=>document.getElementById(id)
  const panel=el('voice-panel'),select=el('voice-list'),pace=el('voice-speed'),note=el('voice-note')
+ const rhythm=el('voice-rhythm')
  let id='',rate=.9,serial=0,current=null,timer
  try{
   const prefs=JSON.parse(localStorage.getItem(key))
+  if(prefs?.rhythm==='step')rhythm.value='step'
   if(typeof prefs?.id==='string')id=prefs.id
   if([.8,.9,1,1.1].includes(prefs?.rate))rate=prefs.rate
  }catch{}
@@ -29,7 +31,7 @@ window.TeacherVoice=(()=>{
  }
  function save(){
   id=select.value;rate=Number(pace.value)
-  try{localStorage.setItem(key,JSON.stringify({id,rate}));note.textContent='已記住這台裝置的設定。'}catch{note.textContent='設定只在這次開啟時有效。'}
+  try{localStorage.setItem(key,JSON.stringify({id,rate,rhythm:rhythm.value}));note.textContent='已記住這台裝置的設定。'}catch{note.textContent='設定只在這次開啟時有效。'}
  }
  function stop(){
   serial++;clearTimeout(timer)
@@ -79,10 +81,10 @@ window.TeacherVoice=(()=>{
   panel.showModal()
  }
  el('voice-close').onclick=()=>panel.close()
- panel.addEventListener('close',stop)
+ panel.addEventListener('close',()=>{window.Spell?.stop();stop()})
  synth?.addEventListener?.('voiceschanged',populate)
- select.onchange=pace.onchange=()=>{stop();save()}
- el('voice-reset').onclick=()=>{stop();select.value='';pace.value='0.9';save()}
+ select.onchange=pace.onchange=rhythm.onchange=()=>{window.Spell?.stop();stop();save()}
+ el('voice-reset').onclick=()=>{stop();select.value='';pace.value='0.9';rhythm.value='flow';save()}
  el('voice-stop').onclick=()=>{stop();note.textContent=''}
  panel.querySelectorAll('[data-audition]').forEach(b=>b.onclick=()=>{
   note.textContent=''
@@ -91,5 +93,5 @@ window.TeacherVoice=(()=>{
  window.addEventListener('pagehide',stop)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  populate()
- return {say,stop}
+ return {say,stop,flow:()=>rhythm.value==='flow'}
 })()

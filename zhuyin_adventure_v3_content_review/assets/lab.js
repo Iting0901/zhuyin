@@ -104,20 +104,13 @@ function actionPlay(q,answer,next){
  const full=answer.length===q.parts.length
  const head=(q.mini?'':'<div class="lab-head"><b>聽指令　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:3')+'</div>')+'<article class="lab-question actions">'
  if(feedback)return head+'<h2>'+(feedback.ok?'✓ 順序對了！':'一起再做一次')+'</h2>'+(!feedback.ok?'你排的'+frames(q,answer)+'跟著老師排':'')+frames(q,q.parts)+B('🔊 聽順序','hear:'+index)+B(next,'next','main')+'</article>'
- return head+B('🔊 再聽一次','listen','main')+B('🐢 分步聽','hint')+
+ return head+B('🔊 聽指令','listen','main')+B('🐢 分步聽','hint')+
  frames(q,answer)+'<div class="action-grid">'+picks.map(i=>{
  const t=q.opts[i],n=order.indexOf(i)
  return '<div><button class="action-pick" data-lab="pick:'+i+'" '+(n>=0||full?'disabled':'')+'>'+icon(t)+(n>=0?'<b>✓ '+(n+1)+'</b>':'')+'</button><button class="action-voice" aria-label="聽'+t+'" data-lab="option:'+i+'">🔊</button></div>'
  }).join('')+'</div>'+B('↶ 退一步','undo')+(full?B('✓ 確認','submit','main'):'')+'<div id="lab-msg" role="status"></div><details><summary>家長代念</summary>'+q.prompt+'</details></article>'
 }
 function questionAudio(q){
- if(q.unit==='class')return '照順序點圖片。'+q.voice
- if(q.unit==='direction')return '聽一聽，聲音往上還是往下？／'+q.voice
- if(q.unit==='curve')return '聽一聽，是二聲還是三聲？／'+q.voice
- if(q.unit==='split')return q.voice+'。可以用手指算一算。'
- if(q.unit==='sentence')return q.voice+'。按喇叭聽詞語，排好再按勾勾。'
- if(['read','help','meaning'].includes(q.unit))return q.voice+'。可以按喇叭聽選項。'
- if(q.example)return q.voice
  return q.voice
 }
 function soundResult(q,next){
@@ -131,10 +124,10 @@ function play(){
  if(feedback&&['find','mix'].includes(q.unit))return soundResult(q,next)
  const illustrated=['exam','read'].includes(q.unit)&&q.opts.every(t=>icons[t])
  const listenable=illustrated||['help','read','meaning','sentence','measure','opposite','direction','curve','word','shape','similar','combine','exam','radical'].includes(q.unit)
- const prompt=(q.mini?'':'<div class="lab-head"><b>'+by(q.unit).title+'　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:'+area)+'</div><progress max="'+list.length+'" value="'+(index+1)+'"></progress>')+'<article class="lab-question"><h2>'+(q.unit==='read'?'📖 聽故事，找答案':q.unit==='help'?'💬 你會怎麼做？':q.hidden?'仔細聽，再作答':q.prompt)+'</h2>'+(q.art?'<div class="lab-art">'+q.art+'</div>':'')
+ const prompt=(q.mini?'':'<div class="lab-head"><b>'+by(q.unit).title+'　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:'+area)+'</div><progress max="'+list.length+'" value="'+(index+1)+'"></progress>')+'<article class="lab-question"><h2>'+(q.unit==='read'?'📖 聽故事，找答案':q.unit==='help'?'💬 你會怎麼做？':q.unit==='direction'?'聲音往上還是往下？':q.unit==='curve'?'二聲還是三聲？':q.hidden?'仔細聽，再作答':q.prompt)+'</h2>'+(q.art?'<div class="lab-art">'+q.art+'</div>':'')
  const marked=q.stamp?'<p>你選了 <b class="marked">'+q.stamp+' '+(feedback?.choice||'')+'</b></p>':''
  const links=q.match&&answer.length>1?'<div class="lab-lines">'+[0,2].filter(i=>answer[i+1]).map(i=>'<span>'+answer[i]+'</span><i></i><span>'+answer[i+1]+'</span>').join('')+'</div>':''
- if(feedback)return prompt+marked+links+'<div role="status"><h3>'+(feedback.ok?'✓ 答對了':'再看一次')+'</h3><p>'+q.label+'</p><p>'+q.tip+'</p></div>'+B('再聽一次','hear:'+index)+B(next,'next','main')+'</article>'
+ if(feedback)return prompt+marked+links+'<div role="status"><h3>'+(feedback.ok?'✓ 答對了':'再看一次')+'</h3><p>'+q.label+'</p><p>'+q.tip+'</p></div>'+B('🔊 聽題目','hear:'+index)+B(next,'next','main')+'</article>'
  const choices=picks.map((i,j)=>{
   const selected=order.includes(i)
   const dis=q.parts&&(selected||q.match&&i%2!==order.length%2)
@@ -142,11 +135,11 @@ function play(){
   const caption=illustrated?icon(t):q.unit==='sentence'&&icons[t]?icon(t)+'<small>'+t+'</small>':q.unit==='help'&&!t.match(/^[🟢🟡🔴]/u)?['🔵','🟠','🟣'][j]+' '+t:q.unit==='curve'?'<strong class="tone-sign">'+t[0]+'</strong>'+t.slice(1):t
   return '<div>'+B((selected?'<small>'+(order.indexOf(i)+1)+' </small>':'')+caption,'pick:'+i,dis?'dim':'')+(!q.oral&&listenable?B('🔊','option:'+i,'mini'):'')+'</div>'
  }).join('')
- return prompt+B(q.oral?'聽示範':'▶ 再聽一次','listen')+(q.hidden||['read','help'].includes(q.unit)?'<details><summary>家長代念</summary>'+q.voice+'</details>':'')+
+ return prompt+B(q.oral?'聽示範':['direction','curve','fill'].includes(q.unit)?'🔊 聽單字':'🔊 聽題目','listen')+(q.hidden||['read','help'].includes(q.unit)?'<details><summary>家長代念</summary>'+q.voice+'</details>':'')+
  (q.oral?ReadBack.panel()+'<p>請家長聽完評量</p>':'')+
  (q.match?links+(answer.length%2?'<p>「'+answer.at(-1)+'」連到哪一個？</p>':''):q.parts?'<p class="line">'+(answer.length?answer.join(' → '):'依序點選')+'</p>':'')+
  '<div class="lab-options '+(q.match?'match':q.example?'phonemes '+q.unit:'')+'">'+choices+'</div>'+
- (q.parts?B('退一步','undo')+(answer.length===q.parts.length?B('✓ 確認','submit','main'):''):'')+(help?'<p>'+q.tip+'</p>':q.oral?'':B('提示','hint'))+'<div role="status" id="lab-msg"></div></article>'
+ (q.parts?B('退一步','undo')+(answer.length===q.parts.length?B('✓ 確認','submit','main'):''):'')+(help?'<p>'+q.tip+'</p>'+(q.example?B('🔊 聽提示','tipVoice'):''):q.oral?'':B('提示','hint'))+'<div role="status" id="lab-msg"></div></article>'
 }
 function finish(){
  const n=results.filter(x=>x.ok&&!x.help).length,u=by(list[0].unit)
@@ -199,21 +192,11 @@ function speak(s){
 }
 function begin(){
  index=0;results=[];reset();show('play')
- if(!now().oral)speak(questionAudio(now()))
 }
 function assess(choice){
  if(feedback)return
  const q=now(),correct=choice===q.a||(!!q.match&&choice===[...q.parts.slice(2),...q.parts.slice(0,2)].join(' → ')),r={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join(''),q:q.id,mini:q.mini||0,choice,ok:correct,help,at:Date.now(),end:index===list.length-1}
  feedback=r;results.push(r);api.save(r);show('play')
- if(['curve','direction','read','help','sentence','opposite','meaning','measure','shape','word','count','split'].includes(q.unit)){
-  const answer=q.unit==='curve'||q.unit==='direction'?q.a.replace(/^[↗↘ˊˇ] */,'')+'，跟我念。／'+q.voice:q.unit==='sentence'?q.parts.join(''):q.a
-  speak((correct?'答對了。':'一起聽一次。')+answer)
- }
- if(q.unit==='class')speak((correct?'順序對了！':'跟我再做一次。')+q.voice)
- if(['mix','find'].includes(q.unit)){
-  const {name,letter}=q.example
-  speak((correct?'答對了。':'跟我念一次。')+name+'的'+letter)
- }
 }
 function route(name){
  size=pref('size',3)
@@ -240,7 +223,7 @@ function act(cmd){
  if(a==='hear')return speak(questionAudio(list[i]))
  if(a==='begin')return begin()
  if(a==='retry'){list=list.filter((_,j)=>!results[j].ok||results[j].help);return begin()}
- if(a==='next'&&feedback){if(++index===list.length){if(list[0].mini){Daily.open();speak('今天完成了，休息吧！');return}return show('finish')};reset();show('play');if(!now().oral)speak(questionAudio(now()));return}
+ if(a==='next'&&feedback){if(++index===list.length){if(list[0].mini){Daily.open();return}return show('finish')};reset();show('play');return}
  const q=now()
  if(a==='spellback'&&feedback){
   const {letter,z}=q.example
@@ -252,8 +235,7 @@ function act(cmd){
   help=true
   return speak(q.parts.map((t,j)=>['第一步','第二步','第三步'][j]+'，'+t).join('。'))
  }
- if(a==='hint'&&q.example){
-  help=true;show('play',false)
+ if(a==='tipVoice'&&q.example){
   const {name,letter}=q.example
   return speak(name+'的'+letter+'。慢慢念。／'+letter)
  }
@@ -264,8 +246,8 @@ function act(cmd){
   if(['word','shape','similar','combine','radical'].includes(q.unit))help=true
   return speak(q.unit==='curve'?(t[0]==='ˊ'?'二聲，往上。／魚':'三聲，先低再上。／雨'):t==='行'&&q.match?'行走':t.replace(/^[🔴🟡🟢↗↘] */u,''))
  }
- if(a==='hint'){help=true;show('play',false);return speak(q.tip)}
- if(a==='undo'){order.pop();show('play',false);if(q.unit==='class')speak('退一步');return}
+ if(a==='hint'){help=true;return show('play',false)}
+ if(a==='undo'){order.pop();show('play',false);return}
  if(a==='submit'&&order.length===q.parts.length)return assess(order.map(x=>q.opts[x]).join(' → '))
  if(a==='pick'){
   if(!q.parts){
@@ -273,7 +255,7 @@ function act(cmd){
    return assess(q.opts[i])
   }
   if(order.includes(i)||order.length>=q.parts.length||q.match&&i%2!==order.length%2)return
-  order.push(i);show('play',false);if(['class','sentence'].includes(q.unit))speak(q.opts[i]+(order.length===q.parts.length?'。排好了，按勾勾。':''))
+  order.push(i);show('play',false)
  }
 }
 document.addEventListener('click',e=>{

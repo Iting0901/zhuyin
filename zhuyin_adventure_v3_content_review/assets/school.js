@@ -10,7 +10,7 @@ for(const [word,z,context] of [
  ['花','ㄏㄨㄚ','開花的花'],['家','ㄐㄧㄚ','回家的家'],['球','ㄑㄧㄡˊ','足球的球'],['橋','ㄑㄧㄠˊ','小橋的橋'],['小','ㄒㄧㄠˇ','小鳥的小'],['水','ㄕㄨㄟˇ','喝水的水'],['校','ㄒㄧㄠˋ','學校的校'],['電','ㄉㄧㄢˋ','電話的電'],['船','ㄔㄨㄢˊ','小船的船'],['雪','ㄒㄩㄝˇ','下雪的雪']
 ]){
  const marks=['','ˊ','ˇ','ˋ'], chars=[...z.replace(/[ˊˇˋ]/,'')],tone=marks.indexOf(z[chars.length]||'')+1
- add(0,chars.length-2,{word,z,context,chars,tone,voice:word+'。'+context+'。'+word+'。',label:word+'　'+z+'（'+tone+' 聲）'})
+ add(0,chars.length-2,{word,z,context,chars,tone,voice:context+'，'+word+'。',label:word+'　'+z+'（'+tone+' 聲）'})
 }
 const objects=[['✏️','鉛筆'],['⚽','足球'],['🍎','蘋果'],['📘','書本'],['🎒','書包'],['⭐','星星'],['🌂','雨傘'],['🧸','小熊']]
 const describe=seq=>seq.map(i=>objects[i][1]).join(' → ')
@@ -145,7 +145,7 @@ function record(choice,ok){
 }
 function listen(){
  const q=now()
- speak(k===3?q.voice+'。按小喇叭聽聽看，再點旁邊的答案。':q.voice)
+ speak(q.voice)
 }
 function act(cmd){
  const [a,v]=cmd.split(':'),i=Number(v)
@@ -174,8 +174,6 @@ function act(cmd){
  }
  api.paint()
  if(['start','next','begin','retry','home','preview'].includes(a))document.querySelector('.school')?.scrollIntoView({block:'start'})
- if(view==='play'&&['start','begin','next','retry'].includes(a))listen()
- if(a==='choose')speak(now().note+'。你可以這樣說。'+now().phrase)
 }
 function assigned(list){
  if(list[0].unit)return Lab.assigned(list)
