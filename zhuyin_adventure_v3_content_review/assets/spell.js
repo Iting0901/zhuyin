@@ -2,7 +2,7 @@
 // https://language.moe.gov.tw/001/Upload/files/site_content/M0001/juyin/bopomofo_materials_20170213.zip
 // CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — trimmed silence, normalized and time-stretched to 0.9× without lowering pitch, encoded to mono MP3.
 window.Spell=(()=>{
- const speed=.9 // relative to the original reading pace
+
  const tones={'':'一聲','ˊ':'二聲','ˇ':'三聲','ˋ':'四聲','˙':'輕聲'}
  const decoded=new Map()
  let context,pack,active
@@ -54,7 +54,19 @@ window.Spell=(()=>{
   if(!decoded.has(char)){
    const raw=atob((await load())[char])
    const bytes=Uint8Array.from(raw,s=>s.charCodeAt(0))
-   decoded.set(char,await context.decodeAudioData(bytes.buffer))
+   const buffer=await context.decodeAudioData(bytes.buffer)
+   // Match level without changing pitch, clip length or the consonant attack.
+   let energy=0,peak=0
+   for(let c=0;c<buffer.numberOfChannels;c++){
+    for(const v of buffer.getChannelData(c)){energy+=v*v;peak=Math.max(peak,Math.abs(v))}
+   }
+   const rms=Math.sqrt(energy/(buffer.length*buffer.numberOfChannels))
+   const gain=Math.min(1.8,.85/peak,.133/rms)
+   for(let c=0;c<buffer.numberOfChannels;c++){
+    const samples=buffer.getChannelData(c)
+    for(let i=0;i<samples.length;i++)samples[i]*=gain
+   }
+   decoded.set(char,buffer)
   }
   return decoded.get(char)
  }
@@ -63,24 +75,14 @@ window.Spell=(()=>{
   if(!prev)return
   active=null
   prev.source?.stop()
-  window.speechSynthesis?.cancel()
+  TeacherVoice.stop()
   prev.button.textContent=prev.caption
   prev.out.replaceChildren()
- }
- function speak(text,run){
-  return new Promise((resolve,reject)=>{
-   const u=new SpeechSynthesisUtterance(text)
-   u.lang='zh-TW';u.rate=.8*speed
-   u.voice=speechSynthesis.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang))||null
-   u.onend=resolve;u.onerror=reject
-   run.voice=u
-   speechSynthesis.speak(u)
-  })
  }
  async function play(button,out,sequence){
   if(active?.button===button){stop();return}
   stop()
-  window.speechSynthesis?.cancel()
+  TeacherVoice.stop()
   const run=active={button,out,caption:button.textContent}
   button.textContent='■ 停止'
   try{
@@ -105,9 +107,16 @@ window.Spell=(()=>{
       source.buffer=decoded.get(text);source.connect(context.destination)
       await new Promise(resolve=>{source.onended=resolve;source.start()})
       run.source=null
-     }else await speak(joined.get(text)||text,run)
+      }else{
+      let failed=false
+      await TeacherVoice.say(joined.get(text)||text,()=>{failed=true})
+      if(failed)throw Error()
+     }
      chips[i].className=''
-     await new Promise(resolve=>setTimeout(resolve,110/speed))
+     if(i<line.length-1||line!==sequence.at(-1)){
+      const pause=i===line.length-1?340:i===0?240:tones['']===text||text.endsWith('聲')?200:100
+      await new Promise(resolve=>setTimeout(resolve,pause))
+     }
     }
    }
    if(active===run){active=null;button.textContent=run.caption}

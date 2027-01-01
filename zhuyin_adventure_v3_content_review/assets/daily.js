@@ -239,7 +239,7 @@ document.addEventListener('click',e=>{
  }
  if(action==='intro'){
   const c=currentLesson()
-  if(c.done<3&&c.stage===0)return say(c.part===0?'跟我一起用手畫。魚，往上。／兔，往下。／換你試試看。':'先聽我念。魚，二聲，往上。／雨，三聲，先低再上。／換你念。魚。／雨。')
+  if(c.done<3&&c.stage===0)return say(c.part===0?'用手跟我一起畫。往上。／魚／往下。／兔／換你試試看。':'聽聽看。二聲往上。／魚／三聲先低再上。／雨／換你念念看。')
   return say(c.done===3?'今天完成了，休息吧！':c.tip+'。還有'+c.todo.length+'題。按綠色按鈕開始。')
  }
  if(action==='sample')return say(Lab.audio(currentLesson().list[+v]))
@@ -277,7 +277,7 @@ window.ReadBack=(()=>{
   const b=document.getElementById('read-record'),note=document.getElementById('read-note'),audio=document.getElementById('read-audio')
   if(rec?.state==='recording'){rec.stop();return}
   audio.pause();audio.hidden=true;clear();const id=session
-  window.speechSynthesis?.cancel()
+  TeacherVoice.stop()
   b.disabled=true;note.textContent='請允許使用麥克風。'
   try{
    if(!window.MediaRecorder)throw Error()

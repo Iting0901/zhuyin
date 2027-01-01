@@ -111,9 +111,9 @@ function actionPlay(q,answer,next){
  }).join('')+'</div>'+B('↶ 退一步','undo')+(full?B('✓ 確認','submit','main'):'')+'<div id="lab-msg" role="status"></div><details><summary>家長代念</summary>'+q.prompt+'</details></article>'
 }
 function questionAudio(q){
- if(q.unit==='class')return q.voice+'。聽完，照順序點圖片，最後按勾勾。'
- if(q.unit==='direction')return '聲音往上，還是往下？'+q.voice+'。'+q.voice
- if(q.unit==='curve')return '二聲，還是三聲？'+q.voice+'。'+q.voice
+ if(q.unit==='class')return '照順序點圖片。'+q.voice
+ if(q.unit==='direction')return '聽一聽，聲音往上還是往下？／'+q.voice
+ if(q.unit==='curve')return '聽一聽，是二聲還是三聲？／'+q.voice
  if(q.unit==='split')return q.voice+'。可以用手指算一算。'
  if(q.unit==='sentence')return q.voice+'。按喇叭聽詞語，排好再按勾勾。'
  if(['read','help','meaning'].includes(q.unit))return q.voice+'。可以按喇叭聽選項。'
@@ -195,14 +195,7 @@ function show(v,scroll=true){
 function speak(s){
  const out=document.getElementById('lab-msg')
  const fail=()=>{if(out)out.textContent='無法播放，請家長代念。'}
- if(!window.speechSynthesis)return fail()
- try{
- const u=new SpeechSynthesisUtterance(s.replaceAll('＋','加').replaceAll('−','減').replaceAll('＝','等於'))
- u.lang='zh-TW';u.rate=.9
- u.voice=speechSynthesis.getVoices().find(v=>/^zh[-_]tw/i.test(v.lang))||null
- u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()}
- speechSynthesis.cancel();speechSynthesis.speak(u)
- }catch{fail()}
+ TeacherVoice.say(s,fail)
 }
 function begin(){
  index=0;results=[];reset();show('play')
@@ -213,7 +206,7 @@ function assess(choice){
  const q=now(),correct=choice===q.a||(!!q.match&&choice===[...q.parts.slice(2),...q.parts.slice(0,2)].join(' → ')),r={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join(''),q:q.id,mini:q.mini||0,choice,ok:correct,help,at:Date.now(),end:index===list.length-1}
  feedback=r;results.push(r);api.save(r);show('play')
  if(['curve','direction','read','help','sentence','opposite','meaning','measure','shape','word','count','split'].includes(q.unit)){
-  const answer=q.unit==='curve'||q.unit==='direction'?q.voice+'。'+q.a.replace(/^[↗↘ˊˇ] */,'')+'。跟我念。'+q.voice:q.unit==='sentence'?q.parts.join(''):q.a
+  const answer=q.unit==='curve'||q.unit==='direction'?q.a.replace(/^[↗↘ˊˇ] */,'')+'，跟我念。／'+q.voice:q.unit==='sentence'?q.parts.join(''):q.a
   speak((correct?'答對了。':'一起聽一次。')+answer)
  }
  if(q.unit==='class')speak((correct?'順序對了！':'跟我再做一次。')+q.voice)
@@ -262,14 +255,14 @@ function act(cmd){
  if(a==='hint'&&q.example){
   help=true;show('play',false)
   const {name,letter}=q.example
-  return speak(name+'的'+letter+'。慢慢念。'+letter)
+  return speak(name+'的'+letter+'。慢慢念。／'+letter)
  }
  if(a==='listen'){if(q.oral){help=true;if(document.getElementById('read-record')?.textContent.includes('停止'))ReadBack.toggle();document.getElementById('read-audio')?.pause()}return speak(questionAudio(q))}
  if(a==='option'){
   const t=q.opts[i]
-  if(q.unit==='direction')return speak(t.startsWith('↗')?'往上，魚':'往下，兔')
+  if(q.unit==='direction')return speak(t.startsWith('↗')?'往上。／魚':'往下。／兔')
   if(['word','shape','similar','combine','radical'].includes(q.unit))help=true
-  return speak(q.unit==='curve'?(t[0]==='ˊ'?'二聲，往上。魚':'三聲，先低再上。雨'):t==='行'&&q.match?'行走':t.replace(/^[🔴🟡🟢↗↘] */u,''))
+  return speak(q.unit==='curve'?(t[0]==='ˊ'?'二聲，往上。／魚':'三聲，先低再上。／雨'):t==='行'&&q.match?'行走':t.replace(/^[🔴🟡🟢↗↘] */u,''))
  }
  if(a==='hint'){help=true;show('play',false);return speak(q.tip)}
  if(a==='undo'){order.pop();show('play',false);if(q.unit==='class')speak('退一步');return}

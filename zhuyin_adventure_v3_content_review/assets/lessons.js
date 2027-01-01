@@ -26,7 +26,7 @@ for(const [id,title,tip] of [['find','聽音二選一','聽生活詞，選注音
   const letter=['雨傘','蝴蝶'].includes(name)&&['ㄙ','ㄝ'].includes(s)?name[1]:name[0]
   const other=[...groups.find(g=>g.includes(s))].filter(c=>c!==s).slice(0,id==='find'?1:2)
   const word=name+'的'+letter
-  const voice=word+'。'+letter+'。'+(i<21?'開頭是哪個音？':i<24||s==='ㄦ'?'是哪個注音？':'最後是哪個音？')
+  const voice=word+'，'+(i<21?'開頭是哪個音？':i<24||s==='ㄦ'?'是哪個注音？':'最後是哪個音？')
   q('聽一聽，選注音',s,other,word+'，'+z,{voice,label:word+'　'+z+'　'+s,hidden:true,example:{name,z,letter,icon}})
  })
 }

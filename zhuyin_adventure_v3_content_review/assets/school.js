@@ -87,15 +87,12 @@ function preview(){
  ${deck.map((q,i)=>`<article class="sc-paper"><strong>${i+1}　${q.label}</strong>${q.k===3?'<p>'+q.voice+'</p><small>'+q.options.join(' ／ ')+'<br>陪聊建議　'+q.note+'</small>':''}<div class="sc-row">${B('▶ 試聽','listen:'+i)}${B('換題','swap:'+i)}</div></article>`).join('')}
  <p>試聽不計分。按下開始後，題目和順序保持不變。</p>${B('用這份開始 →','begin','green wide')}`
 }
-function stop(){voiceTicket++;window.speechSynthesis?.cancel()}
+function stop(){voiceTicket++;TeacherVoice.stop()}
 function speak(text){
  stop()
- const ticket=voiceTicket,ss=window.speechSynthesis
+ const ticket=voiceTicket
  const fallback=()=>{const box=document.getElementById('sc-voice');if(ticket===voiceTicket&&box)box.textContent=k<2&&view==='play'&&!feedback?'暫時無法朗讀，請點開「家長代念」。':'暫時無法朗讀，請大人幫忙念出畫面上的文字。'}
- if(!ss||!window.SpeechSynthesisUtterance)return fallback()
- try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.84
- const v=ss.getVoices().find(x=>/^zh[-_]TW/i.test(x.lang));if(v)u.voice=v
- u.onerror=fallback;ss.speak(u)}catch{fallback()}
+ TeacherVoice.say(text,fallback)
 }
 function reset(){
  seq=[];tone=0;help=false;feedback=null

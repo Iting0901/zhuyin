@@ -53,9 +53,35 @@
 .spell-line span:only-child{font-size:15px}
 .spell-line .now-saying{background:#28634f;color:white}
 .atlas .sentence-voice{display:block;background:none;box-shadow:none;margin:5px auto 0;min-height:40px;border:0;text-decoration:underline;color:#445f52}
-</style><link rel="stylesheet" href="assets/rimes.css?v=1"><style>#family label{display:block;margin:8px 0}#family [hidden],#family[hidden],#family label[hidden]{display:none!important}#family-msg{font-weight:bold;color:#8e451a}#family-number{font-family:monospace}#family button:disabled{opacity:.55}</style></head>
+</style><link rel="stylesheet" href="assets/rimes.css?v=1"><style>#family label{display:block;margin:8px 0}#family [hidden],#family[hidden],#family label[hidden]{display:none!important}#family-msg{font-weight:bold;color:#8e451a}#family-number{font-family:monospace}#family button:disabled{opacity:.55}</style><style>
+.top .edition{display:flex;align-items:center;gap:6px;max-width:none}
+#voice-open,#voice-panel button,#voice-panel select{font:inherit;border:1px solid #c4d6c8;background:#fffefa;color:#23533f;border-radius:12px;min-height:44px;padding:8px 12px;font-weight:650;cursor:pointer}
+#voice-open{font-size:14px;white-space:nowrap}
+#voice-panel{border:0;border-radius:22px;color:#204539;background:#fffef8;padding:20px;width:min(92vw,440px);max-height:88dvh}
+#voice-panel::backdrop{background:#13352688}
+#voice-panel label,#voice-panel select{display:block;width:100%;font-size:16px;margin:8px 0}
+#voice-panel p{font-size:14px;margin:10px 0 16px;line-height:1.6}
+.voice-head,.voice-try{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:10px 0}
+.voice-head h2{font-size:21px;margin:0}
+.voice-try button{flex:1}
+#voice-panel [data-audition]{background:#27694f;color:white}
+@media(max-width:480px){.top .top-inner{gap:4px}.top .edition{gap:3px}#voice-open{padding:5px 8px}.top .brand-sub{letter-spacing:1px}}
+@media(max-width:370px){#voice-open span{display:none}.top .brand-ball{display:none}}
+</style>
+</head>
 <body>
-<header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢學習探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">學習探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition"><button id="sync-open">登入／同步</button></span></div></header>
+<header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢學習探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">學習探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition"><button id="voice-open" aria-label="朗讀聲音">🔊<span> 聲音</span></button><button id="sync-open">登入／同步</button></span></div></header><dialog id="voice-panel" aria-labelledby="voice-title">
+<div class="voice-head"><h2 id="voice-title">朗讀聲音</h2><button id="voice-close" aria-label="關閉">✕</button></div>
+<label>聲音<select id="voice-list"></select></label>
+<p id="voice-tip"></p>
+<label>朗讀速度<select id="voice-speed"><option value="0.8">慢慢聽 · 0.8 倍</option><option value="0.9">稍慢 · 0.9 倍</option><option value="1">自然 · 1 倍</option><option value="1.1">稍快 · 1.1 倍</option></select></label>
+<p>注音符號沿用教育部錄音，速度固定。這裡可以調整字詞和句子的聲音。</p>
+<div class="voice-try"><button data-audition="今天天氣很好，我們一起去公園踢球吧！">▶ 聽句子</button><button data-audition="二聲，往上。／魚／三聲，先低再上。／雨">▶ 聽魚和雨</button></div>
+<div class="voice-try"><button id="voice-stop">停止</button><button id="voice-reset">恢復預設</button></div>
+<p id="voice-note" role="status"></p>
+</dialog>
+<script src="assets/voice.js?v=clear1"></script>
+
 <div class="shell main-shell">
 <nav class="nav" aria-label="主要功能"><button data-page="map">首頁</button><button data-page="chart">注音</button><button data-page="han">國語</button><button data-page="math">數學</button><button data-page="school">小一準備</button><button data-page="progress" class="parent-nav">家長</button></nav>
 <nav id="subnav" aria-label="單元"></nav>
@@ -64,7 +90,7 @@
 <div role="alert" id="tone-alert" hidden>聲調紀錄尚未存入裝置。請先到「家長」匯出 JSON 備份。</div><main id="app"></main><section id="training" hidden><div id="lesson"></div><div id="msg" role="status"></div></section>
 <aside class="parent-resources"><div><span aria-hidden="true">🎒</span><div><h2>給一起冒險的大人</h2><p>孩子負責好奇，你負責陪伴。課程與教材都放在這裡。</p></div></div><div class="resource-links"><a href="content_v3.html">📘 V3 完整教學內容 <span aria-hidden="true">↗</span></a><a href="curriculum.html">📚 37符號課程與32項任務 <span aria-hidden="true">↗</span></a><a href="printables/zhuyin_adventure_complete.pdf">🖨️ A4 列印教材 <span aria-hidden="true">↗</span></a></div><p class="resource-note">既有遊戲題庫與列印教材尚未全面校訂；符號讀音與標準筆順請配合教育部示範。</p></aside>
 <footer><a class="footer-brand" href="index.html">✦ 寶可夢學習探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">單音錄音：2017 © 教育部，<a href="https://language.moe.gov.tw/001/Upload/files/site_content/M0001/juyin/index.html">國語注音符號手冊-開放部件</a>。此素材依<a href="https://creativecommons.org/licenses/by/4.0/deed.zh_TW">創用CC 姓名標示 4.0 國際版本</a>授權釋出，已裁剪靜音、調整音量、保留音高放慢至 0.9 倍並轉成單聲道 MP3。<br>非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。注音總表沿用<a href="https://iting0901.github.io/pokemon-zhuyin-game/">舊版 37 音代表全覽</a>，圖片由 assets.pokemon.com 載入。其他角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
-</div><script src="assets/data.js?v=atlas1"></script><script src="assets/spell.js?v=rime1"></script><script src="assets/reading.js?v=f1"></script><script src="assets/atlas.js?v=words3"></script><script src="assets/lessons.js?v=short1"></script><script src="assets/school.js?v=short1"></script><script src="assets/lab.js?v=short1"></script><script src="assets/daily.js?v=short1"></script><script src="assets/app.js?v=rime1"></script>
+</div><script src="assets/data.js?v=atlas1"></script><script src="assets/spell.js?v=clear1"></script><script src="assets/reading.js?v=f1"></script><script src="assets/atlas.js?v=words3"></script><script src="assets/lessons.js?v=clear1"></script><script src="assets/school.js?v=clear1"></script><script src="assets/lab.js?v=clear1"></script><script src="assets/daily.js?v=clear1"></script><script src="assets/app.js?v=clear1"></script>
 <script>
 
 const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖˋ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')
@@ -78,7 +104,7 @@ const words=[['蛋糕','ㄉㄢˋ ㄍㄠ',1],['皮球','ㄆㄧˊ ㄑㄧㄡˊ',2],
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const pick=a=>mix(a)[0],btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>'
 const key='tone-island-31'
-let log=[],stage=1,mode=1,n=5,ts=[1,4],exam=false,deck=[],pos=0,result=[],done=false,help=false,limit=false,voiceId=0
+let log=[],stage=1,mode=1,n=5,ts=[1,4],exam=false,deck=[],pos=0,result=[],done=false,help=false,limit=false
 try{log=JSON.parse(localStorage.getItem(key)||'[]');stage=JSON.parse(localStorage.getItem('zhuyin-explorer-v2')||'{}').stage||1}catch{}
 const pool=()=>cards.slice(0,limit?([0,4,8,12,17,23,29,33,37][stage]||37):37)
 function render(html){
@@ -86,15 +112,9 @@ function render(html){
  syncStage(original().stage||1);
  $('app').hidden=true;$('training').hidden=false
  Atlas.select(html.startsWith('<div class="day-panel mini-course')?'map':'tone')
- voiceId++;window.speechSynthesis?.cancel();app.innerHTML=(html.startsWith('<div class="day-panel')?'':scoreBar())+html;$('msg').textContent='';scrollTo(0,0)}
+ TeacherVoice.stop();app.innerHTML=(html.startsWith('<div class="day-panel')?'':scoreBar())+html;$('msg').textContent='';scrollTo(0,0)}
 function say(s){
- const id=++voiceId,ss=window.speechSynthesis,fail=()=>$('msg').textContent='無法播放，請家長依預覽內容示範。'
- if(!ss||typeof SpeechSynthesisUtterance==='undefined')return fail()
- ss.cancel();let seq=s.split('／')
- function next(){if(id!==voiceId||!seq.length)return
- let u=new SpeechSynthesisUtterance(seq.shift());u.lang='zh-TW';u.rate=.8;let v=ss.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang));if(v)u.voice=v
- u.onend=()=>setTimeout(next,480);u.onerror=()=>{if(id===voiceId)fail()};ss.speak(u)}
- next()
+ TeacherVoice.say(s,()=>$('msg').textContent='無法播放，請試試其他朗讀聲音。')
 }
 function path(t){let d=['','M12 15 H128','M12 60 Q68 56 128 10','M12 31 Q68 113 128 12','M12 10 L128 68'][t]
 return '<svg class="path" viewBox="0 0 140 82" aria-label="'+names[t]+'"><path d="'+d+'" fill="none" stroke="#177d78" stroke-width="7" stroke-linecap="round"/><circle cx="12" cy="'+[0,15,60,31,10][t]+'" r="6" fill="#ed9841"/></svg>'}
@@ -172,7 +192,7 @@ function playQ(){
  say(current.sound)
 }
 function answer(i){
- if(done)return;ReadBack.clear();document.querySelector('.read-back')?.remove();done=true;voiceId++;window.speechSynthesis?.cancel()
+ if(done)return;ReadBack.clear();document.querySelector('.read-back')?.remove();done=true;TeacherVoice.stop()
  let q=deck[pos],choice=q.m===3?['念對了','再練習','先跳過'][i]:q.opts[i],ok=q.m===3?(i===2?null:i===0):choice===q.a
  readTraining()
  const last=pos===deck.length-1
@@ -245,7 +265,7 @@ function earn(gain){stars[zone]=(Number(stars[zone])||0)+gain
 window.addEventListener('storage',e=>{if(e.key===key||e.key===starKey){readTraining();const h=$('tone-history');if(h)h.innerHTML=historyBlock();window.refreshJourney?.()}})
 window.addEventListener('pageshow',()=>readTraining())
 function explore(p){document.querySelector('.nav button[data-page="'+p+'"]').click()}
-function quit(){ReadBack.clear();app.className='';voiceId++;window.speechSynthesis?.cancel();training.hidden=true;root.hidden=false;app.innerHTML='';zone=0}
+function quit(){ReadBack.clear();app.className='';TeacherVoice.stop();training.hidden=true;root.hidden=false;app.innerHTML='';zone=0}
 document.querySelector('.nav').addEventListener('click',()=>{School.stop();quit()},true)
 document.addEventListener('click',e=>{
  const b=e.target.closest('#subnav button,[data-link]')
