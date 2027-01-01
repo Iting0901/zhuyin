@@ -40,7 +40,7 @@ function suggest(){
 }
 function entry(p){
  const n={chart:0,math:2,han:1,idioms:1,school:3}[p]
- return '<div class="lab-entry">'+B(titles[n]+' →','area:'+n,'main')+(n===0?B('熟悉度','levels'):n===3?B('閱讀理解','start:read'):n===1?B('成語情境','start:meaning'):B('練習加減','start:sum10'))+'</div>'
+ return '<div class="lab-entry">'+B(titles[n]+' →','area:'+n,'main')+(n===0?B('熟悉度','levels'):n===3?B('閱讀理解','start:read'):n===1?B('成語情境','start:meaning'):B('🕒 時鐘練習','clock')+B('練習加減','start:sum10'))+'</div>'
 }
 function header(){
  return '<div class="lab-head"><h2>練習室</h2>'+B('★ 收藏','awards')+B('家長設定','plan')+'</div><div class="lab-tabs">'+topics.map((t,i)=>B(t,'area:'+i,mode==='menu'&&i===area?'main':'')).join('')+'</div>'
@@ -51,8 +51,8 @@ function unitCard(u,i){
 }
 const toneSteps=['direction','curve','14','23','1234','oral','fill','words','phrase']
 function menu(){
- const steps=area===4?toneSteps.map((id,i)=>by(id)?unitCard(by(id),i):'<article><small>0'+(i+1)+'　聲調</small><h3>'+({14:'一聲和四聲',23:'二聲和三聲',1234:'四聲混合',oral:'看注音念',words:'雙字詞語'})[id]+'</h3><p>聽聲或念出來，跟著曲線練習。</p><div>'+B('開始','tone:'+id,'main')+B('預覽','tonepreview:'+id)+'</div></article>').join(''):units.filter(u=>u.area===area).map(unitCard).join('')
- return header()+'<div class="lab-head"><h3>'+titles[area]+'</h3>'+[3,5,10].map(n=>B(n+' 題','size:'+n,n===size?'main':'')).join('')+'</div><small>題數以該單元可用題目為限。答錯與用過提示的題目優先。</small><div class="lab-grid">'+steps+'</div>'
+ const steps=area===4?toneSteps.map((id,i)=>by(id)?unitCard(by(id),i):'<article><small>0'+(i+1)+'　聲調</small><h3>'+({14:'一聲和四聲',23:'二聲和三聲',1234:'四聲混合',oral:'看注音念',words:'雙字詞語'})[id]+'</h3><p>聽聲或念出來，跟著曲線練習。</p><div>'+B('開始','tone:'+id,'main')+B('預覽','tonepreview:'+id)+'</div></article>').join(''):units.filter(u=>u.area===area&&!u.id.startsWith('clock')).map(unitCard).join('')
+ return header()+(area===2?B('🕒 時鐘練習 · 看鐘與撥鐘','clock','main'):'')+'<div class="lab-head"><h3>'+titles[area]+'</h3>'+[3,5,10].map(n=>B(n+' 題','size:'+n,n===size?'main':'')).join('')+'</div><small>題數以該單元可用題目為限。答錯與用過提示的題目優先。</small><div class="lab-grid">'+steps+'</div>'
 }
 function gallery(){
  const learned=Atlas.clean(state().atlas), earned=units.filter(u=>solved(u)>=3||awarded(state().awards).includes(u.id))
@@ -80,10 +80,13 @@ function make(u){
  return mix(u.questions).sort((a,b)=>score(a)-score(b)).slice(0,size)
 }
 function preview(){
- return '<div class="lab-head"><h2>家長預覽</h2>'+B('回選單','area:'+area)+'</div><p>試聽與換題不計分。開始後照這份順序。</p>'+list.map((q,i)=>'<article><b>'+(i+1)+'　'+q.label+'</b><p>'+(q.art||'')+' '+q.tip+'</p>'+B('▶ 試聽','hear:'+i)+(by(q.unit).questions.length>list.length?B('換題','swap:'+i):'')+'</article>').join('')+B('用這份開始','begin','main')
+ return '<div class="lab-head"><h2>家長預覽</h2>'+B('回選單',list[0].clock?'clock':'area:'+area)+'</div><p>試聽與換題不計分。開始後照這份順序。</p>'+list.map((q,i)=>'<article><b>'+(i+1)+'　'+q.label+'</b><p>'+(q.art||'')+' '+q.tip+'</p>'+B('▶ 試聽','hear:'+i)+(by(q.unit).questions.length>list.length?B('換題','swap:'+i):'')+'</article>').join('')+B('用這份開始','begin','main')
 }
+let retried=false
 function reset(){
+ retried=false
  const q=now();feedback=null;help=false;order=[]
+ if(q.clock)ClockLesson.reset(q)
  if(q.match){
   const right=mix([1,3]);picks=[0,right[0],2,right[1]]
  }else{
@@ -103,7 +106,7 @@ const frames=(q,arr)=>'<div class="steps">'+q.parts.map((t,j)=>'<span class="'+(
 function actionPlay(q,answer,next){
  const full=answer.length===q.parts.length
  const head=(q.mini?'':'<div class="lab-head"><b>聽指令　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:3')+'</div>')+'<article class="lab-question actions">'
- if(feedback)return head+'<h2>'+(feedback.ok?'✓ 順序對了！':'一起再做一次')+'</h2>'+(!feedback.ok?'你排的'+frames(q,answer)+'跟著老師排':'')+frames(q,q.parts)+B('🔊 聽順序','hear:'+index)+B(next,'next','main')+'</article>'
+ if(feedback)return head+'<h2>'+feedback.reaction+'</h2>'+(!feedback.ok?'你排的'+frames(q,answer)+'跟著老師排':'')+frames(q,q.parts)+B('🔊 聽順序','hear:'+index)+B(next,'next','main')+'</article>'
  return head+B('🔊 聽指令','listen','main')+B('🐢 分步聽','hint')+
  frames(q,answer)+'<div class="action-grid">'+picks.map(i=>{
  const t=q.opts[i],n=order.indexOf(i)
@@ -115,11 +118,12 @@ function questionAudio(q){
 }
 function soundResult(q,next){
  const s=q.a,{name,z,icon}=q.example
- return '<article class="lab-question"><h2>'+(feedback.ok?'✓ 聽對了！':'跟我念一次')+'</h2><span style="font-size:64px">'+icon+'</span><h2>'+name+'　'+z.replace(s,'<mark>'+s+'</mark>')+'</h2>'+B('🔊 聽拼音','spellback')+'<div class="spell-output"></div>'+B(next,'next','main')+'</article>'
+ return '<article class="lab-question"><h2>'+feedback.reaction+'</h2><span style="font-size:64px">'+icon+'</span><h2>'+name+'　'+z.replace(s,'<mark>'+s+'</mark>')+'</h2>'+B('🔊 聽拼音','spellback')+'<div class="spell-output"></div>'+B(next,'next','main')+'</article>'
 }
 
 function play(){
  const q=now(),answer=order.map(i=>q.opts[i]),next=index+1===list.length?(q.mini?'★ 下課':'看成果'):'下一題 →'
+ if(q.clock)return ClockLesson.play(q,picks,index,list.length,feedback,help,next)
  if(q.unit==='class')return actionPlay(q,answer,next)
  if(feedback&&['find','mix'].includes(q.unit))return soundResult(q,next)
  const illustrated=['exam','read'].includes(q.unit)&&q.opts.every(t=>icons[t])
@@ -127,7 +131,7 @@ function play(){
  const prompt=(q.mini?'':'<div class="lab-head"><b>'+by(q.unit).title+'　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:'+area)+'</div><progress max="'+list.length+'" value="'+(index+1)+'"></progress>')+'<article class="lab-question"><h2>'+(q.unit==='read'?'📖 聽故事，找答案':q.unit==='help'?'💬 你會怎麼做？':q.unit==='direction'?'聲音往上還是往下？':q.unit==='curve'?'二聲還是三聲？':q.hidden?'仔細聽，再作答':q.prompt)+'</h2>'+(q.art?'<div class="lab-art">'+q.art+'</div>':'')
  const marked=q.stamp?'<p>你選了 <b class="marked">'+q.stamp+' '+(feedback?.choice||'')+'</b></p>':''
  const links=q.match&&answer.length>1?'<div class="lab-lines">'+[0,2].filter(i=>answer[i+1]).map(i=>'<span>'+answer[i]+'</span><i></i><span>'+answer[i+1]+'</span>').join('')+'</div>':''
- if(feedback)return prompt+marked+links+'<div role="status"><h3>'+(feedback.ok?'✓ 答對了':'再看一次')+'</h3><p>'+q.label+'</p><p>'+q.tip+'</p></div>'+B('🔊 聽題目','hear:'+index)+B(next,'next','main')+'</article>'
+ if(feedback)return prompt+marked+links+'<div role="status"><h3>'+feedback.reaction+'</h3><p>'+q.label+'</p><p>'+q.tip+'</p></div>'+B('🔊 聽題目','hear:'+index)+B(next,'next','main')+'</article>'
  const choices=picks.map((i,j)=>{
   const selected=order.includes(i)
   const dis=q.parts&&(selected||q.match&&i%2!==order.length%2)
@@ -143,6 +147,7 @@ function play(){
 }
 function finish(){
  const n=results.filter(x=>x.ok&&!x.help).length,u=by(list[0].unit)
+ if(list[0].clock)return '<article class="lab-question"><h2>★ 完成 '+list.length+' 題</h2><p>自己答對 '+n+' 題</p>'+B('回時鐘練習','clock','main')+(daily?B('今日小課','today'):'')+B('回首頁','go:map')+'</article>'
  return '<article class="lab-question"><h2>完成 '+list.length+' 題！</h2><p>自己答對 '+n+' 題</p><h3>'+(solved(u)>=3||awarded(state().awards).includes(u.id)?'★ '+u.title+' 徽章':'再答對 '+(3-solved(u))+' 道不同的題目就能取得徽章')+'</h3>'+(daily?B('回今日任務','today','main'):'')+(n<list.length?B('再練不熟的題目','retry','main'):'')+B('回練習室','area:'+area)+B('看收藏','awards')+'</article>'+suggest()
 }
 const tests=[
@@ -151,7 +156,7 @@ const tests=[
  ['learn','聽音選注音','先聽生活詞，確認選項只有注音，答完才出現圖和拼讀。'],
  ['sounds','聲調與錄音','選第五階，允許麥克風後錄音，停止時可回放。換題後上一段錄音會消失。'],
  ['language','國語與閱讀','排句子時按「退一步」能改順序。短文可以重聽，答題後看到答案。'],
- ['numbers','數學八關','試「時間和買東西」和「乘法看一看」。時鐘與題目要清楚，圓點要能數出答案。'],
+ ['numbers','數學練習','試「時間和買東西」和「乘法看一看」。時鐘與題目要清楚，圓點要能數出答案。'],
  ['classroom','課堂與模擬題','圈選或打勾後能看到自己的選擇。連線題依序點左、右兩欄，每配一組出現一條線。'],
  ['school','友誼練習','小一準備裡選友誼練習。作答後應有一句可以說的話，家長分析只記討論次數。'],
  ['plan','指定練習','選短文理解和 3 題，再到首頁找「家長指定」。測完可選回自動推薦。'],
@@ -179,7 +184,7 @@ function renderLab(){
   const n=4-list.length+index
   return '<section class="lab mini-lesson"><div class="mini-head"><b>今日小課　'+n+' / 3</b>'+B('⏸ 先休息','today')+'</div>'+play()+'</section>'
  }
- return '<section class="lab">'+({menu,preview,play,finish,awards:gallery,plan,levels,check:checklist}[mode]())+'</section>'
+ return '<section class="lab">'+({clock:ClockLesson.home,menu,preview,play,finish,awards:gallery,plan,levels,check:checklist}[mode]())+'</section>'
 }
 function show(v,scroll=true){
  mode=v;ReadBack.clear();School.stop();api.paint()
@@ -196,15 +201,36 @@ function begin(){
 function assess(choice){
  if(feedback)return
  const q=now(),correct=choice===q.a||(!!q.match&&choice===[...q.parts.slice(2),...q.parts.slice(0,2)].join(' → ')),r={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join(''),q:q.id,mini:q.mini||0,choice,ok:correct,help,at:Date.now(),end:index===list.length-1}
- feedback=r;results.push(r);api.save(r);show('play')
+ const kind=q.clock?(retried?'retry':'clock'):['direction','curve','fill','find','mix'].includes(q.unit)?'ear':q.parts&&!q.match?'order':''
+ feedback={...r,reaction:LessonReaction(correct,kind,help)}
+ if(!retried){results.push(r);api.save(r)}
+ show('play')
 }
 function route(name){
+ if(name==='clock')return act('clock')
  size=pref('size',3)
  area=({learn:0,numbers:2,language:1,classroom:3,sounds:4})[name]||0
  show(['awards','plan','check'].includes(name)?name:'menu')
 }
 function act(cmd){
  const [a,v,w]=cmd.split(':'),i=+v
+ if(a==='clock'){area=2;daily=false;size=3;return show('clock')}
+ if(a==='move')return ClockLesson.move(i)
+ if(a==='clockVoice')return speak(ClockLesson.voice())
+ if(a==='clockReset')return ClockLesson.resetFree()
+ if(a==='clockExplain'&&feedback)return speak(feedback.reaction.split(' ').slice(1).join(' ').replace(/[！。？]$/,'')+'。'+ClockLesson.feedbackText(now(),feedback))
+ if(a==='clockRetry'&&feedback&&!feedback.ok){
+  retried=true;help=true;feedback=null;return show('play')
+ }
+ if(a==='clockReveal'&&feedback){
+  feedback.reveal=true;feedback.reaction='💡 一起看正確的時間';return show('play')
+ }
+ if(a==='clockSubmit'&&now()?.set&&!feedback)return assess(ClockLesson.answer())
+ if(a==='clockRead'||a==='clockSet'){
+  const u=by('clock'+i)
+  list=make({...u,questions:u.questions.filter(q=>q.set===(a==='clockSet'))}).slice(0,3)
+  daily=false;return begin()
+ }
  if(a==='today')return Daily.open()
  if(a==='go'){quit();window.goPage(v);return}
  if(a==='area'){area=i;size=pref('size',3);daily=false;return show('menu')}
@@ -217,7 +243,7 @@ function act(cmd){
  if(a==='start'||a==='preview'){
   const u=by(v);area=u.area;daily=!document.getElementById('training').hidden&&!!document.querySelector('#lesson .day-panel')
   if(!document.querySelector('.lab')||daily)size=pref('size',3)
-  list=make(u);return a==='start'?begin():show('preview')
+  list=make(u);if(u.id.startsWith('clock'))list=list.slice(0,3);return a==='start'?begin():show('preview')
  }
  if(a==='swap'){list[i]=pick(by(list[i].unit).questions.filter(q=>!list.includes(q)));return show('preview',false)}
  if(a==='hear')return speak(questionAudio(list[i]))

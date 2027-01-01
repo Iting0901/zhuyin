@@ -119,7 +119,7 @@ function response(q){
  const r=feedback
  let content
  if(k===3)content='<p>你選了「'+selection(q,r)+'」</p><p>'+q.note+'</p><strong>換你說說看</strong><p class="sc-quote">「'+q.phrase+'」</p>'+B('▶ 聽聽這句話','phrase')
- else content='<h3>'+(r.ok?'✓ 答對了！':'一起再看一次')+'</h3><p>你選了 '+selection(q,r)+'</p><strong class="sc-solution">'+(k===1?q.seq.map(i=>objects[i][0]).join(' → '):q.label)+'</strong><p>'+[q.k===0?'把「'+q.word+'」拆開，依序是 '+q.chars.join('、')+'，讀'+toneNames[q.tone]+'。':'',q.voice,k===2?'從 '+q.a+' 數到 '+q.total+'，還差 '+(q.total-q.a)+' 顆。':''][k]+'</p>'+B('▶ 再聽一次','play')
+ else content='<h3>'+r.reaction+'</h3><p>你選了 '+selection(q,r)+'</p><strong class="sc-solution">'+(k===1?q.seq.map(i=>objects[i][0]).join(' → '):q.label)+'</strong><p>'+[q.k===0?'把「'+q.word+'」拆開，依序是 '+q.chars.join('、')+'，讀'+toneNames[q.tone]+'。':'',q.voice,k===2?'從 '+q.a+' 數到 '+q.total+'，還差 '+(q.total-q.a)+' 顆。':''][k]+'</p>'+B('▶ 再聽一次','play')
  return '<div role="status" class="sc-feedback">'+content+'</div>'+B(pos+1===deck.length?'看成果 →':'下一題 →','next','green wide')
 }
 function play(){
@@ -141,7 +141,7 @@ function render(){return '<section class="school">'+({home,preview,play,finish}[
 function record(choice,ok){
  if(feedback)return
  const r={id:id(),q:now().id,choice:String(choice),ok,help,at:Date.now(),end:pos===deck.length-1}
- feedback=r;outcomes.push(r);api.save(r)
+ feedback={...r,reaction:LessonReaction(ok,k===1?'order':k===0?'ear':'',help)};outcomes.push(r);api.save(r)
 }
 function listen(){
  const q=now()

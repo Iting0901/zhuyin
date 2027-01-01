@@ -1,0 +1,39 @@
+.clock-room,.clock-task{max-width:740px;margin:auto}
+.lab .dial-free{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:16px;text-align:center;background:#f1f8ef}
+.lab .dial-free>div:last-child{display:block;margin:0}
+.dial{display:block;width:min(100%,280px);height:auto;margin:8px auto;user-select:none;filter:drop-shadow(0 5px 0 #254e431a)}
+.dial.movable{touch-action:none;cursor:grab;-webkit-user-select:none}
+.dial.movable:active{cursor:grabbing}
+.dial:not(.minutes) .dial-min,.dial.minutes .dial-tick{display:none}
+.dial-key,.dial-controls,.dial-controls>div,.dial-answers{display:flex;gap:8px;align-items:center;justify-content:center}
+.dial-key b,.dial-controls>div{color:#aa3d13;background:#fff0df;border-radius:13px;padding:4px 10px;font-size:15px}
+.dial-key b+b,.dial-controls>div+div{color:#155989;background:#e4f2ff}
+.dial-controls{margin:12px auto}
+.dial-controls>div{padding:4px;gap:4px}
+.lab .dial-controls button{font-size:20px;padding:3px;margin:0;min-width:44px;color:inherit}
+.lab .dial-free button{margin:3px}
+#dial-live{display:block;font-size:24px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
+.dial-levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lab .dial-levels article{margin:0;display:flex;flex-direction:column;padding:14px}
+.dial-levels article p{flex:1}
+.lab .dial-levels article>div:last-child{margin:0}
+.dial-levels button{padding:7px 12px}
+.lab .clock-task{padding:12px}
+.lab .dial-answers button{flex:1;max-width:145px;margin:4px 0 10px;padding:12px 4px;font-size:clamp(19px,5.6vw,27px);font-variant-numeric:tabular-nums}
+@media(max-width:680px){
+ .lab .dial-free,.dial-levels{grid-template-columns:1fr;gap:8px}
+ .lab .dial-free{padding:10px}
+ .dial{width:min(68vw,245px)}
+ .dial-controls{flex-wrap:wrap;gap:4px}
+ .lab .dial-controls button{margin:0}
+ .dial-controls b{font-size:13px}
+}
+.reaction{padding:10px;border-radius:16px;margin:6px auto 12px;background:#fff2cf;color:#664018}
+.reaction.win{background:#e8f6e4;color:#20583c}
+.lab .reaction p,.lab .reaction h2{margin:3px auto}
+@media(prefers-reduced-motion:no-preference){
+ .reaction.win h2{animation:reward-in .48s ease-out}
+ .reaction.coach h2{animation:coach-in .4s ease-out}
+ @keyframes reward-in{0%{opacity:.3;transform:scale(.84)}65%{transform:scale(1.05)}100%{transform:scale(1)}}
+ @keyframes coach-in{from{opacity:.3;transform:translateY(6px)}}
+}
