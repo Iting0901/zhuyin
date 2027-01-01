@@ -69,7 +69,13 @@
 @media(max-width:370px){#voice-open span{display:none}.top .brand-ball{display:none}}
 </style>
 <link rel="stylesheet" href="assets/clock.css?v=clock1">
-</head>
+<style>
+.learn-note{max-width:620px;text-align:center;margin:12px auto;padding:14px;border-radius:18px;line-height:1.6;font-size:17px;overflow-wrap:anywhere}
+.learn-note h3{font-size:21px;margin:0 0 6px}
+.learn-note p{margin:6px auto 10px}
+.learn-note button{font:inherit;font-weight:bold;min-height:44px;color:inherit;background:#fffefa;border:1px solid #bed6c8;border-radius:12px;padding:6px 13px}
+@media(prefers-reduced-motion:no-preference){.learn-note.win h3{animation:reward-in .5s ease-out}.learn-note.coach h3{animation:coach-in .4s ease-out}}
+</style></head>
 <body>
 <header class="top"><div class="shell top-inner"><a class="brand" href="index.html" aria-label="寶可夢學習探險隊首頁"><span class="brand-ball" aria-hidden="true"></span><span>寶可夢<span class="brand-sub">學習探險隊</span></span></a><span class="header-note">小小訓練家，大大的好奇心 ✦</span><span class="edition"><button id="voice-open" aria-label="朗讀聲音">🔊<span> 聲音</span></button><button id="sync-open">登入／同步</button></span></div></header><dialog id="voice-panel" aria-labelledby="voice-title">
 <div class="voice-head"><h2 id="voice-title">朗讀聲音</h2><button id="voice-close" aria-label="關閉">✕</button></div>
@@ -93,7 +99,7 @@
 <div role="alert" id="tone-alert" hidden>聲調紀錄尚未存入裝置。請先到「家長」匯出 JSON 備份。</div><main id="app"></main><section id="training" hidden><div id="lesson"></div><div id="msg" role="status"></div></section>
 <aside class="parent-resources"><div><span aria-hidden="true">🎒</span><div><h2>給一起冒險的大人</h2><p>孩子負責好奇，你負責陪伴。課程與教材都放在這裡。</p></div></div><div class="resource-links"><a href="content_v3.html">📘 V3 完整教學內容 <span aria-hidden="true">↗</span></a><a href="curriculum.html">📚 37符號課程與32項任務 <span aria-hidden="true">↗</span></a><a href="printables/zhuyin_adventure_complete.pdf">🖨️ A4 列印教材 <span aria-hidden="true">↗</span></a></div><p class="resource-note">既有遊戲題庫與列印教材尚未全面校訂；符號讀音與標準筆順請配合教育部示範。</p></aside>
 <footer><a class="footer-brand" href="index.html">✦ 寶可夢學習探險隊</a><p>每一次勇敢嘗試，都是值得收藏的冒險。</p><div class="footer-fine">單音錄音：2017 © 教育部，<a href="https://language.moe.gov.tw/001/Upload/files/site_content/M0001/juyin/index.html">國語注音符號手冊-開放部件</a>。此素材依<a href="https://creativecommons.org/licenses/by/4.0/deed.zh_TW">創用CC 姓名標示 4.0 國際版本</a>授權釋出，已裁剪靜音、調整音量、保留音高放慢至 0.9 倍並轉成單聲道 MP3。<br>非官方親子同人學習專案，與 Pokémon／Nintendo／Creatures／GAME FREAK 無關。注音總表沿用<a href="https://iting0901.github.io/pokemon-zhuyin-game/">舊版 37 音代表全覽</a>，圖片由 assets.pokemon.com 載入。其他角色圖像來源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI sprites</a>；角色權利屬原權利人。學習紀錄保存在本機瀏覽器。單音語音合成不一定準確，請家長協助示範。</div></footer>
-</div><script src="assets/data.js?v=atlas1"></script><script src="assets/spell.js?v=together1"></script><script src="assets/reading.js?v=f1"></script><script src="assets/atlas.js?v=chart37a"></script><script src="assets/clock.js?v=clock1"></script><script src="assets/lessons.js?v=clock1"></script><script src="assets/school.js?v=clock1"></script><script src="assets/lab.js?v=clock1"></script><script src="assets/daily.js?v=clear1"></script><script src="assets/app.js?v=clear1"></script>
+</div><script src="assets/data.js?v=atlas1"></script><script src="assets/spell.js?v=together1"></script><script src="assets/reading.js?v=f1"></script><script src="assets/atlas.js?v=chart37a"></script><script src="assets/clock.js?v=clock1"></script><script src="assets/coach.js?v=coach1"></script><script src="assets/lessons.js?v=clock1"></script><script src="assets/school.js?v=coach1"></script><script src="assets/lab.js?v=coach1"></script><script src="assets/daily.js?v=coach1"></script><script src="assets/app.js?v=coach1"></script>
 <script>
 
 const cards=[["ㄇ", "媽", "ㄇㄚ"], ["ㄚ", "媽", "ㄇㄚ"], ["ㄅ", "爸", "ㄅㄚˋ"], ["ㄧ", "咪", "ㄇㄧ"], ["ㄉ", "搭", "ㄉㄚ"], ["ㄨ", "不", "ㄅㄨˋ"], ["ㄋ", "拿", "ㄋㄚ"], ["ㄠ", "貓", "ㄇㄠ"], ["ㄆ", "趴", "ㄆㄚ"], ["ㄊ", "他", "ㄊㄚ"], ["ㄌ", "拉", "ㄌㄚ"], ["ㄛ", "波", "ㄅㄛ"], ["ㄈ", "發", "ㄈㄚ"], ["ㄜ", "歌", "ㄍㄜ"], ["ㄝ", "夜", "ㄧㄝˋ"], ["ㄟ", "杯", "ㄅㄟ"], ["ㄢ", "班", "ㄅㄢ"], ["ㄍ", "歌", "ㄍㄜ"], ["ㄎ", "科", "ㄎㄜ"], ["ㄏ", "喝", "ㄏㄜ"], ["ㄞ", "白", "ㄅㄞˊ"], ["ㄡ", "豆", "ㄉㄡˋ"], ["ㄣ", "奔", "ㄅㄣ"], ["ㄐ", "雞", "ㄐㄧ"], ["ㄑ", "七", "ㄑㄧ"], ["ㄒ", "西", "ㄒㄧ"], ["ㄩ", "居", "ㄐㄩ"], ["ㄤ", "幫", "ㄅㄤ"], ["ㄥ", "燈", "ㄉㄥ"], ["ㄓ", "知", "ㄓ"], ["ㄔ", "吃", "ㄔ"], ["ㄕ", "詩", "ㄕ"], ["ㄖ", "日", "ㄖˋ"], ["ㄗ", "資", "ㄗ"], ["ㄘ", "次", "ㄘˋ"], ["ㄙ", "思", "ㄙ"], ["ㄦ", "兒", "ㄦˊ"]], $=id=>document.getElementById(id), app=$('lesson')
@@ -173,7 +179,9 @@ function swap(i){
 function viewDeck(){app.className="";
  $('preview').innerHTML='<section class="card"><div class="row"><h2>考前預覽 • '+deck.length+' 題</h2>'+btn('重新出題','preview()')+btn('列印','print()')+'</div><label class="hideprint"><input type="checkbox" onchange="app.classList.toggle(\'hiddenKey\',this.checked)"> 隱藏解答欄</label>'+deck.map((q,i)=>'<div class="line"><div class="row"><b>'+(i+1)+'. '+modes[q.m]+'</b>'+trial(q)+btn('換題','swap('+i+')')+'</div><div class="key">'+q.desc+'　✓ '+q.a+'</div><div class="paper">'+(q.m===3?q.z:q.m===5?q.w:labels[q.m])+'</div><small>'+q.opts.join('　')+'</small></div>').join('')+'</section><div class="dock row">'+btn('用這份開始 →','begin()','go')+btn('回首頁','home()')+'</div>'
 }
-function question(){
+let toneRetry=false
+function question(retry=false){
+ toneRetry=retry===true
  done=false;help=false;let q=deck[pos],m=q.m
  render(`<div class="row">${modes[m]}　${pos+1} / ${deck.length}　${exam?'道館測驗':'自由練習'}</div><progress max="${deck.length}" value="${pos+1}"></progress><section class="card center"><h2>${labels[m]}</h2>
 ${m===4?'<p>請家長念，孩子選。</p>'+btn('家長偷看','peek()')+'<div id="peek"></div>':m===3||m===5?'<div class="big">'+(m===3?q.z:q.w)+'</div>':btn('▶　聽聲音','playQ()','sun xl')}
@@ -197,22 +205,25 @@ function playQ(){
 function answer(i){
  if(done)return;ReadBack.clear();document.querySelector('.read-back')?.remove();done=true;TeacherVoice.stop()
  let q=deck[pos],choice=q.m===3?['念對了','再練習','先跳過'][i]:q.opts[i],ok=q.m===3?(i===2?null:i===0):choice===q.a
+ const r={...q,choice,ok,help,at:Date.now(),exam,zone,runId}
+ if(!toneRetry){
  readTraining()
  const last=pos===deck.length-1
- let r={...q,choice,ok,help,at:Date.now(),exam,zone,runId}
  result.push(r)
  if(last)r.round={size:deck.length,correct:result.filter(x=>x.ok&&!x.help).length,skipped:result.filter(x=>x.ok===null).length}
  log.unshift(r);log=log.slice(0,2000)
  const gain=exam?(last?result.filter(x=>x.ok).length:0):(ok?1:0)
  if(gain)earn(gain)
- const saved=saveTraining()
+ saveTraining()
+ }
+ const saved=!dirty
  app.querySelectorAll('.card button').forEach(b=>b.disabled=true)
- $('feedback').innerHTML=(exam?(saved?'<p>已記錄</p>':'<p>尚未存入裝置</p>'):'<div class="note">'+(ok===null?'先休息一下':LessonReaction(ok,'ear',help))+'　'+q.desc+'<br>'+q.a +([1,2,3].includes(q.m)?'<div>'+names[q.t]+' · '+['','平平的','往上揚','先降再升','往下落'][q.t]+path(q.t)+'</div>':'')+(q.m===5?'<br>'+hints[q.z][1]:'')+(q.sound?'<br>'+trial(q):'')+'</div>')+btn(pos+1===deck.length?'完成任務':'下一題 →','advance()','go xl')
+ $('feedback').innerHTML=(exam?(saved?'<p>已記錄</p>':'<p>尚未存入裝置</p>'):Coach.card(ok===null?'🌱 先休息一下':LessonReaction(ok,toneRetry&&ok?'retry':'ear',help),Coach.training(r),ok===true)+(ok===false?btn('↶ 再試一次','question(true)'):'')+'<div class="note">'+q.desc+'<br>'+q.a +([1,2,3].includes(q.m)?'<div>'+names[q.t]+' · '+['','平平的','往上揚','先降再升','往下落'][q.t]+path(q.t)+'</div>':'')+(q.m===5?'<br>'+hints[q.z][1]:'')+(q.sound?'<br>'+trial(q):'')+'</div>')+btn(pos+1===deck.length?'完成任務':'下一題 →','advance()','go xl')
  $('feedback').scrollIntoView({block:'nearest'})
 }
 function advance(){if(!done||pos>=deck.length)return;if(++pos<deck.length)return question()
  let retry=result.filter(r=>!r.ok||r.help)
- render('<section class="card center"><div class="big">★</div><h1>任務完成！</h1><p>'+(dirty?'請先匯出備份':'✓ 已存入本機的家長紀錄')+'</p><p>完成 '+result.length+' 題，獨立答對 '+(result.length-retry.length)+' 題</p>'+Daily.back()+' '+(retry.length?btn('再練這 '+retry.length+' 題','repeatMissed()','sun'):'')+' '+btn('回探險地圖',"explore('map')",'go')+'</section><details open><summary>查看本回合答案</summary>'+result.map(r=>'<div class="line">'+r.desc+'　✓ '+r.a+'<br><small>作答　'+r.choice+(r.help?'（有提示）':'')+'</small></div>').join('')+'</details>')}
+ render('<section class="card center"><div class="big">★</div><h1>任務完成！</h1><p>'+(dirty?'請先匯出備份':'✓ 已存入本機的家長紀錄')+'</p><p>完成 '+result.length+' 題，獨立答對 '+(result.length-retry.length)+' 題</p>'+Daily.back()+' '+(retry.length?btn('再練這 '+retry.length+' 題','repeatMissed()','sun'):'')+' '+btn('回探險地圖',"explore('map')",'go')+'</section><details open><summary>查看本回合答案</summary>'+result.map(r=>'<div class="line">'+Coach.card(r.ok===null?'🌱 先休息一下':LessonReaction(r.ok,'ear',r.help),Coach.training(r),r.ok===true)+r.desc+'　答案 '+r.a+'<br><small>作答　'+r.choice+(r.help?'（有提示）':'')+'</small></div>').join('')+'</details>')}
 function repeatMissed(){deck=result.filter(r=>!r.ok||r.help).map(r=>({...r,opts:mix(r.opts)}));exam=false;begin()}
 
 function syncStage(s){stage=s}

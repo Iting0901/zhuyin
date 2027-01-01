@@ -79,7 +79,7 @@ const stages=[
  ['📖','聽故事說一說',[
  ['read','誰做了什麼？','聽小故事，再找出答案。',[0,1,2]],
  ['read','找故事裡的線索','想一想剛才發生的事。',[3,4,5]],
- ['sentence','排一句話','按小喇叭聽詞語，再排成一句話。',[0,1,2]]]],
+ ['sentence','排一句話','先找出是誰，再想想他做了什麼。',[0,1,2]]]],
  ['⚽','玩數量',[
  ['count','點一點，數一數','用手指一顆一顆數。',[2,4,8]],
  ['count','哪個比較大？','挑出最大的數字。',[1,3,5]],
@@ -240,7 +240,7 @@ document.addEventListener('click',e=>{
  if(action==='intro'){
   const c=currentLesson()
   if(c.done<3&&c.stage===0)return say(c.part===0?'用手跟我一起畫。往上。／魚／往下。／兔／換你試試看。':'聽聽看。二聲往上。／魚／三聲先低再上。／雨／換你念念看。')
-  return say(c.done===3?'今天完成了，休息吧！':c.tip+'。還有'+c.todo.length+'題。按綠色按鈕開始。')
+  return say(c.done===3?'今天完成了，休息吧！':c.tip+'。還有'+c.todo.length+'題。')
  }
  if(action==='sample')return say(Lab.audio(currentLesson().list[+v]))
  if(action==='rest'){active=false;quit();window.goPage('map');return}

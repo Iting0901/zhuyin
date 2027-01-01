@@ -94,7 +94,9 @@ function speak(text){
  const fallback=()=>{const box=document.getElementById('sc-voice');if(ticket===voiceTicket&&box)box.textContent=k<2&&view==='play'&&!feedback?'暫時無法朗讀，請點開「家長代念」。':'暫時無法朗讀，請大人幫忙念出畫面上的文字。'}
  TeacherVoice.say(text,fallback)
 }
+let retried=false
 function reset(){
+ retried=false
  seq=[];tone=0;help=false;feedback=null
  const q=now()
  if(k===0)picks=shuffle([...q.chars,...shuffle([...'ㄅㄆㄇㄉㄊㄌㄚㄧㄨㄩㄠㄡㄢㄤ'].filter(z=>!q.chars.includes(z))).slice(0,2)])
@@ -113,13 +115,15 @@ function puzzle(q){
  <div class="sc-actions">${B('退一步','undo','',!seq.length)}${B('檢查好了！','submit','green',!full||k===0&&!tone)}</div>`
  }
  if(k===2)return `<div class="sc-frame" style="--cols:${Math.min(5,q.total)}">${Array.from({length:q.total},(_,i)=>'<span>'+(i<q.a?'★':help?'☆':'')+'</span>').join('')}</div><div class="sc-equation">${q.a} ＋ <b>？</b> ＝ ${q.total}</div><div class="sc-picks">${picks.map(n=>B(n,'number:'+n,'sc-key')).join('')}</div>${help?'<p>空心星星有幾顆？從左邊數一數。</p>':B('提示：幫我補上星星','help')}`
- return `<div class="sc-options">${picks.map((v,i)=>'<div>'+B('🔊 '+(i+1),'read:'+v)+B(['🔵','🟠','🟣'][i]+' '+q.options[v],'choose:'+v)+'</div>').join('')}</div><small>可以先聽選項，再選一個最接近你想法的答案。</small>`
+ return `<div class="sc-options">${picks.map((v,i)=>'<div>'+B('🔊 '+(i+1),'read:'+v)+B(['🔵','🟠','🟣'][i]+' '+q.options[v],'choose:'+v)+'</div>').join('')}</div>`
 }
 function response(q){
  const r=feedback
  let content
- if(k===3)content='<p>你選了「'+selection(q,r)+'」</p><p>'+q.note+'</p><strong>換你說說看</strong><p class="sc-quote">「'+q.phrase+'」</p>'+B('▶ 聽聽這句話','phrase')
- else content='<h3>'+r.reaction+'</h3><p>你選了 '+selection(q,r)+'</p><strong class="sc-solution">'+(k===1?q.seq.map(i=>objects[i][0]).join(' → '):q.label)+'</strong><p>'+[q.k===0?'把「'+q.word+'」拆開，依序是 '+q.chars.join('、')+'，讀'+toneNames[q.tone]+'。':'',q.voice,k===2?'從 '+q.a+' 數到 '+q.total+'，還差 '+(q.total-q.a)+' 顆。':''][k]+'</p>'+B('▶ 再聽一次','play')
+ if(k===3)content=Coach.card('💬 一起想想看',q.note,true)+'<p>你選了「'+selection(q,r)+'」</p><strong>換你說說看</strong><p class="sc-quote">「'+q.phrase+'」</p>'+B('▶ 聽聽這句話','phrase')
+ else content=Coach.card(r.reaction,Coach.school(q,r),r.ok)+
+  (r.ok?'':'<p>你選了 '+selection(q,r)+'</p>')+'<strong class="sc-solution">'+(k===1?q.seq.map(i=>objects[i][0]).join(' → '):q.label)+'</strong>'+
+  (r.ok?'':B('↶ 再試一次','redo'))+B('▶ 聽題目','play')
  return '<div role="status" class="sc-feedback">'+content+'</div>'+B(pos+1===deck.length?'看成果 →':'下一題 →','next','green wide')
 }
 function play(){
@@ -141,7 +145,8 @@ function render(){return '<section class="school">'+({home,preview,play,finish}[
 function record(choice,ok){
  if(feedback)return
  const r={id:id(),q:now().id,choice:String(choice),ok,help,at:Date.now(),end:pos===deck.length-1}
- feedback={...r,reaction:LessonReaction(ok,k===1?'order':k===0?'ear':'',help)};outcomes.push(r);api.save(r)
+ feedback={...r,reaction:LessonReaction(ok,retried&&ok?'retry':k===1?'order':k===0?'ear':'',help)}
+ if(!retried){outcomes.push(r);api.save(r)}
 }
 function listen(){
  const q=now()
@@ -154,6 +159,7 @@ function act(cmd){
  if(a==='play')return listen()
  if(a==='phrase')return speak(now().phrase)
  stop()
+ if(a==='redo'&&feedback?.ok===false){reset();retried=true;help=true}
  if(a==='home')view='home'
  if(a==='level'){lv=i;if(view==='preview')prepare()}
  if(a==='preview'||a==='subject'){if(a==='subject')k=i;view='preview';prepare()}

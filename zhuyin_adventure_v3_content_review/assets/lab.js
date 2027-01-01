@@ -103,10 +103,16 @@ const icons={
 }
 const icon=t=>'<span class="action-icon" role="img" aria-label="'+t+'">'+icons[t]+'</span>'
 const frames=(q,arr)=>'<div class="steps">'+q.parts.map((t,j)=>'<span class="'+(arr[j]?'filled':'')+'">'+(arr[j]?icon(arr[j]):j+1)+'</span>').join('<i>➜</i>')+'</div>'
+function responseCard(q){
+ return Coach.card(feedback.reaction,Coach.lab(q,feedback),feedback.ok)
+}
+function retryButton(){
+ return feedback.ok?'':B('↶ 再試一次','redo')
+}
 function actionPlay(q,answer,next){
  const full=answer.length===q.parts.length
  const head=(q.mini?'':'<div class="lab-head"><b>聽指令　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:3')+'</div>')+'<article class="lab-question actions">'
- if(feedback)return head+'<h2>'+feedback.reaction+'</h2>'+(!feedback.ok?'你排的'+frames(q,answer)+'跟著老師排':'')+frames(q,q.parts)+B('🔊 聽順序','hear:'+index)+B(next,'next','main')+'</article>'
+ if(feedback)return head+responseCard(q)+retryButton()+(!feedback.ok?'你排的'+frames(q,answer)+'跟著老師排':'')+frames(q,q.parts)+B('🔊 聽順序','hear:'+index)+B(next,'next','main')+'</article>'
  return head+B('🔊 聽指令','listen','main')+B('🐢 分步聽','hint')+
  frames(q,answer)+'<div class="action-grid">'+picks.map(i=>{
  const t=q.opts[i],n=order.indexOf(i)
@@ -118,7 +124,7 @@ function questionAudio(q){
 }
 function soundResult(q,next){
  const s=q.a,{name,z,icon}=q.example
- return '<article class="lab-question"><h2>'+feedback.reaction+'</h2><span style="font-size:64px">'+icon+'</span><h2>'+name+'　'+z.replace(s,'<mark>'+s+'</mark>')+'</h2>'+B('🔊 聽拼音','spellback')+'<div class="spell-output"></div>'+B(next,'next','main')+'</article>'
+ return '<article class="lab-question">'+responseCard(q)+retryButton()+'<span style="font-size:64px">'+icon+'</span><h2>'+name+'　'+z.replace(s,'<mark>'+s+'</mark>')+'</h2>'+B('🔊 聽拼音','spellback')+'<div class="spell-output"></div>'+B(next,'next','main')+'</article>'
 }
 
 function play(){
@@ -131,7 +137,7 @@ function play(){
  const prompt=(q.mini?'':'<div class="lab-head"><b>'+by(q.unit).title+'　'+(index+1)+' / '+list.length+'</b>'+B('回選單','area:'+area)+'</div><progress max="'+list.length+'" value="'+(index+1)+'"></progress>')+'<article class="lab-question"><h2>'+(q.unit==='read'?'📖 聽故事，找答案':q.unit==='help'?'💬 你會怎麼做？':q.unit==='direction'?'聲音往上還是往下？':q.unit==='curve'?'二聲還是三聲？':q.hidden?'仔細聽，再作答':q.prompt)+'</h2>'+(q.art?'<div class="lab-art">'+q.art+'</div>':'')
  const marked=q.stamp?'<p>你選了 <b class="marked">'+q.stamp+' '+(feedback?.choice||'')+'</b></p>':''
  const links=q.match&&answer.length>1?'<div class="lab-lines">'+[0,2].filter(i=>answer[i+1]).map(i=>'<span>'+answer[i]+'</span><i></i><span>'+answer[i+1]+'</span>').join('')+'</div>':''
- if(feedback)return prompt+marked+links+'<div role="status"><h3>'+feedback.reaction+'</h3><p>'+q.label+'</p><p>'+q.tip+'</p></div>'+B('🔊 聽題目','hear:'+index)+B(next,'next','main')+'</article>'
+ if(feedback)return prompt+marked+responseCard(q)+(q.match?'<p>'+q.a+'</p>':q.oral?'':'<p>答案　<b>'+q.a+'</b></p>')+retryButton()+B('🔊 聽題目','hear:'+index)+B(next,'next','main')+'</article>'
  const choices=picks.map((i,j)=>{
   const selected=order.includes(i)
   const dis=q.parts&&(selected||q.match&&i%2!==order.length%2)
@@ -201,7 +207,7 @@ function begin(){
 function assess(choice){
  if(feedback)return
  const q=now(),correct=choice===q.a||(!!q.match&&choice===[...q.parts.slice(2),...q.parts.slice(0,2)].join(' → ')),r={id:Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join(''),q:q.id,mini:q.mini||0,choice,ok:correct,help,at:Date.now(),end:index===list.length-1}
- const kind=q.clock?(retried?'retry':'clock'):['direction','curve','fill','find','mix'].includes(q.unit)?'ear':q.parts&&!q.match?'order':''
+ const kind=retried&&correct?'retry':q.clock?'clock':['direction','curve','fill','find','mix'].includes(q.unit)?'ear':q.parts&&!q.match?'order':''
  feedback={...r,reaction:LessonReaction(correct,kind,help)}
  if(!retried){results.push(r);api.save(r)}
  show('play')
@@ -219,6 +225,9 @@ function act(cmd){
  if(a==='clockVoice')return speak(ClockLesson.voice())
  if(a==='clockReset')return ClockLesson.resetFree()
  if(a==='clockExplain'&&feedback)return speak(feedback.reaction.split(' ').slice(1).join(' ').replace(/[！。？]$/,'')+'。'+ClockLesson.feedbackText(now(),feedback))
+ if(a==='redo'&&feedback&&!feedback.ok){
+  retried=true;help=true;feedback=null;order=[];return show('play')
+ }
  if(a==='clockRetry'&&feedback&&!feedback.ok){
   retried=true;help=true;feedback=null;return show('play')
  }
